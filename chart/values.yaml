@@ -1,6 +1,11 @@
 # Create the volume. Leave it on: only chart/sandbox-values.yaml turns it off, for the blueprint sandbox.
 enabled: true
 
+# The API group of the Cinder KOG instance that creates the volume: the tenant instance, which authenticates as the
+# tenant project's service user (every one of its resource groups is set to this value).
+kog:
+  resourceGroup: tenant.blockstorage.openstack.krateo.io
+
 # Which Cinder provider configuration (VolumeConfiguration) authenticates the volume. It is looked up in the namespace
 # named here, not in the composition's own. The configuration decides which OpenStack project the volume lands in; the
 # chart never takes or stores a credential.

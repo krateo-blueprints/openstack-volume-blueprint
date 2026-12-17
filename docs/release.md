@@ -33,6 +33,6 @@ A manual run (`workflow_dispatch`) is a dry run by default and needs `chart_vers
 
 ## Changing the KOG version
 
-The chart is written against `blockstorage.openstack.krateo.io/v3-0`, the served version of the Cinder KOG's OpenAPI
+The chart is written against `tenant.blockstorage.openstack.krateo.io/v3-0`, the served version of the Cinder KOG's OpenAPI
 document (the apiVersion in `chart/templates/volume.yaml`). When a KOG release serves another version, change that, the
 apiVersion in the tests and the docs together, and release.

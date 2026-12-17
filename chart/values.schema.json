@@ -16,6 +16,20 @@
       "default": true,
       "description": "Create the volume. On by default. Only a sandbox test of this blueprint turns it off (see sandbox-values.yaml): the volume is an external resource that cannot become Ready without the Cinder KOG and a provider configuration. Leave it on everywhere else."
     },
+    "kog": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The Cinder KOG instance that creates the volume.",
+      "properties": {
+        "resourceGroup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "default": "tenant.blockstorage.openstack.krateo.io",
+          "description": "API group of the tenant instance of the Cinder KOG, which authenticates as the tenant project's service user. Its VolumeConfiguration (name configurationRef.name) is in this group."
+        }
+      }
+    },
     "configurationRef": {
       "type": "object",
       "additionalProperties": false,

@@ -15,7 +15,7 @@ timestamp: 2026-12-17T00:00:00+00:00
 
 | kind | name | purpose |
 |---|---|---|
-| `blockstorage.openstack.krateo.io/v3-0` `Volume` | the release name | one empty Cinder volume |
+| `tenant.blockstorage.openstack.krateo.io/v3-0` `Volume` | the release name | one empty Cinder volume |
 
 `spec.configurationRef` names one `VolumeConfiguration` in one namespace. `spec.volume` carries `name`, `size`, and,
 when set, `volume_type` and `description`. The volume type `default` sends no type, so the cloud applies its default;

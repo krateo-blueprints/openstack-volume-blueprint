@@ -12,7 +12,7 @@ tests:
       - hasDocuments: {count: 1}
       - containsDocument:
           kind: Volume
-          apiVersion: blockstorage.openstack.krateo.io/v3-0
+          apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
           name: data
       - equal: {path: spec.volume.name, value: data-1}
       - equal: {path: spec.volume.size, value: 1}
@@ -70,3 +70,10 @@ tests:
       enabled: false
     asserts:
       - hasDocuments: {count: 0}
+
+  - it: kog.resourceGroup moves the volume to another group
+    set:
+      kog.resourceGroup: custom.example.io
+    asserts:
+      - equal: {path: apiVersion, value: custom.example.io/v3-0}
+        template: templates/volume.yaml

@@ -22,4 +22,4 @@ core-provider reads `chart/compositiondefinition.yaml`, pulls the chart and gene
 | scope | namespaced |
 
 `spec` holds the chart's values: `volume.name` is required. The composition creates one
-`blockstorage.openstack.krateo.io/v3-0` `Volume` in its own namespace.
+`tenant.blockstorage.openstack.krateo.io/v3-0` `Volume` in its own namespace.
