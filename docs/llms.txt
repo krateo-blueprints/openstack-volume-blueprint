@@ -5,7 +5,7 @@ oci://ghcr.io/krateo-blueprints/charts/openstack-volume on the blueprints channe
 
 ## Shape
 - chart/ holds the chart: Chart.yaml, values.yaml, values.schema.json, compositiondefinition.yaml, templates/, tests/.
-- It renders one Volume (blockstorage.openstack.krateo.io/v3-0). No Secret, image, NetworkPolicy or cluster-scoped
+- It renders one Volume (tenant.blockstorage.openstack.krateo.io/v3-0). No Secret, image, NetworkPolicy or cluster-scoped
   object. The object is in the composition's namespace.
 - values.schema.json is closed at every level; volume.name is required with no default; volume.size is 1 to 100 GiB;
   volume.type is an enum; the form takes a provider configuration reference, never a credential.

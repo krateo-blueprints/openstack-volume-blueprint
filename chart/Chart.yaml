@@ -24,4 +24,4 @@ annotations:
   krateo.io/maturity: alpha
   # The Volume kind is served by openstack-cinder-provider-kog (0.1.0 or later), which must be installed (rule 21).
   # krateo.io/creates is not written here: release-oci stamps it from a render (rule 20).
-  krateo.io/requires-crd: volumes.blockstorage.openstack.krateo.io
+  krateo.io/requires-crd: volumes.tenant.blockstorage.openstack.krateo.io

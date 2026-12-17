@@ -14,7 +14,7 @@ timestamp: 2026-12-17T00:00:00+00:00
 ## Needs first
 
 - [openstack-cinder-provider-kog](https://github.com/krateo-blueprints/openstack-cinder-provider-kog) 0.1.0 or later
-  installed, so that `volumes.blockstorage.openstack.krateo.io` exists. Released tags only; a pre-release is not
+  installed as the **tenant instance** (its `restdefinitions.volume.resourceGroup` set to `tenant.blockstorage.openstack.krateo.io`, the value `kog.resourceGroup`, and its auth bridge on a clouds file for a service user that holds only `member` on the tenant project; child-sso-federation installs it with `openstack.tenantServiceUser.enabled`), so that `volumes.tenant.blockstorage.openstack.krateo.io` exists. Released tags only; a pre-release is not
   supported.
 - A `VolumeConfiguration` the chart can name (`cinder-config` in `krateo-system` by default), with the bearer-token
   Secret the KOG documents. The Secret holds a placeholder: the KOG's auth bridge injects the real token. The bridge
@@ -40,7 +40,7 @@ spec:
 ```sh
 helm install scratch oci://ghcr.io/krateo-blueprints/charts/openstack-volume --version 0.1.0 \
   --namespace my-team --set volume.name=scratch --set volume.size=20
-kubectl -n my-team get volumes.blockstorage.openstack.krateo.io
+kubectl -n my-team get volumes.tenant.blockstorage.openstack.krateo.io
 ```
 
 ## What a tenant sees
