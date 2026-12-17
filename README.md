@@ -1,3 +1,71 @@
 # openstack-volume-blueprint
 
-Krateo blueprint for tenant OpenStack block storage volumes.
+## What is this
+
+A [Krateo](https://krateo.io) blueprint that lets a tenant create an OpenStack block-storage volume from the portal
+form, in the tenant's own OpenStack project, through the [Cinder KOG](https://github.com/krateo-blueprints/openstack-cinder-provider-kog).
+
+- one empty `Volume`, of the size (GiB) and type you choose
+
+The object is namespaced and lives in the composition's namespace. No Secret, no image, no credential. Attaching the
+volume to a server is out of scope.
+
+## Read this before you install
+
+- **It creates a real OpenStack volume**, in the project of the provider configuration you reference.
+- **Deleting the composition deletes the volume and its data.**
+- **Size, type and name are fixed at creation.** The provider has no update; a later change shows as a not-up-to-date
+  condition and sends nothing. Delete and recreate to change them.
+- **It needs the Cinder KOG, release 0.1.0 or later**, and a `VolumeConfiguration`. By default the chart names
+  `cinder-config` in `krateo-system` (`configurationRef`).
+- **The project is the configuration's.** The chart takes a reference, never a credential.
+
+## Install
+
+Published to `oci://ghcr.io/krateo-blueprints/charts/openstack-volume`, on the marketplace channel `blueprints`.
+
+```sh
+helm install scratch oci://ghcr.io/krateo-blueprints/charts/openstack-volume --version <version> \
+  --namespace my-team --set volume.name=scratch --set volume.size=20
+```
+
+As a composition, core-provider generates the `OpenstackVolume` kind from the chart's schema; see [docs/usage.md](docs/usage.md).
+
+## Configure
+
+| value | default | what it is |
+|---|---|---|
+| `volume.name` | none, required | the volume's name in OpenStack |
+| `volume.size` | `1` | size in GiB, 1 to 100 |
+| `volume.type` | `default` | `default`, `standard`, `ssd` or `hdd`; `default` lets the cloud choose |
+| `volume.description` | `""` | free text, at most 255 characters |
+| `configurationRef` | `cinder-config` in `krateo-system` | the provider's `VolumeConfiguration` |
+
+The schema is closed: an unknown value is refused. See [docs/configuration.md](docs/configuration.md).
+
+## Examples
+
+[examples/basic](examples/basic) is an `OpenstackVolume` of 20 GiB on the `ssd` type.
+
+## Docs
+
+- [docs/overview.md](docs/overview.md): what the chart renders and what the provider does with it
+- [docs/configuration.md](docs/configuration.md): every value, its limits and default
+- [docs/usage.md](docs/usage.md): installing, what a tenant sees, limits, manual acceptance
+- [docs/api.md](docs/api.md): the generated kind and served version
+- [docs/examples.md](docs/examples.md): the examples
+- [docs/release.md](docs/release.md): how to release, and the tag rule
+- [docs/log.md](docs/log.md): what changed and why
+
+## Develop & release
+
+```sh
+helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.2.1
+helm unittest "$(hack/stamp.sh)"      # the chart's tests, on a copy with the version stamped
+helm lint --strict "$(hack/stamp.sh)" --set volume.name=example-volume
+```
+
+`lint.yaml` must pass on a commit before `release-oci.yaml` will publish it. Then tag `X.Y.Z` on `main`: the tag is
+the published chart version, stamped into `Chart.yaml` and the CompositionDefinition. See [docs/release.md](docs/release.md).
+
+Licensed under the Apache License 2.0.

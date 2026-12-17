@@ -1,0 +1,25 @@
+suite: sandbox values
+templates:
+  - templates/volume.yaml
+release:
+  name: data
+tests:
+  - it: sandbox-values.yaml validates against the schema and renders nothing
+    values:
+      - ../sandbox-values.yaml
+    asserts:
+      - hasDocuments: {count: 0}
+
+  - it: sandbox-values.yaml names a placeholder, not a real volume
+    values:
+      - ../sandbox-values.yaml
+    set:
+      enabled: true
+    asserts:
+      - equal: {path: spec.volume.name, value: sandbox-placeholder}
+
+  - it: ci/default-values.yaml validates against the schema and renders the volume
+    values:
+      - ../ci/default-values.yaml
+    asserts:
+      - isKind: {of: Volume}

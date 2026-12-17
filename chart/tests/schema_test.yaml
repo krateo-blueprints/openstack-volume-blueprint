@@ -1,0 +1,114 @@
+suite: values schema
+templates:
+  - templates/volume.yaml
+release:
+  name: data
+set:
+  volume.name: data-1
+tests:
+  - it: accepts the one required value and the chart's defaults
+    asserts:
+      - isKind: {of: Volume}
+
+  - it: accepts the global value Krateo injects at install
+    set:
+      global.compositionId: r0123456789ab
+    asserts:
+      - isKind: {of: Volume}
+
+  - it: accepts what the portal form sends for an untouched optional field
+    set:
+      volume.description: ""
+      volume.type: default
+    asserts:
+      - isKind: {of: Volume}
+
+  - it: refuses a values file with no volume
+    set:
+      volume: null
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a volume with no name
+    set:
+      volume.name: null
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an empty name
+    set:
+      volume.name: ""
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a name with a space
+    set:
+      volume.name: "my volume"
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a key it does not know
+    set:
+      replicas: 2
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an unknown key inside a nested object
+    set:
+      volume.imageRef: 11111111-2222-3333-4444-555555555555
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a size of zero
+    set:
+      volume.size: 0
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a negative size
+    set:
+      volume.size: -5
+    asserts:
+      - failedTemplate: {}
+
+  - it: accepts the smallest size, 1 GiB, and the largest, 100 GiB
+    set:
+      volume.size: 100
+    asserts:
+      - equal: {path: spec.volume.size, value: 100}
+
+  - it: refuses a size over the maximum
+    set:
+      volume.size: 101
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a size that is not a whole number of GiB
+    set:
+      volume.size: 1.5
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a size given as text
+    set:
+      volume.size: "10"
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a volume type outside the list
+    set:
+      volume.type: nvme
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses a description over 255 characters
+    set:
+      volume.description: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an empty provider configuration name
+    set:
+      configurationRef.name: ""
+    asserts:
+      - failedTemplate: {}

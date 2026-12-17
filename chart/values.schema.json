@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OpenStack volume blueprint values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "volume"
+  ],
+  "properties": {
+    "global": {
+      "type": "object",
+      "description": "Injected by Krateo at install. Not set by hand."
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Create the volume. On by default. Only a sandbox test of this blueprint turns it off (see sandbox-values.yaml): the volume is an external resource that cannot become Ready without the Cinder KOG and a provider configuration. Leave it on everywhere else."
+    },
+    "configurationRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The Cinder KOG VolumeConfiguration that authenticates the volume, and so decides the OpenStack project it lands in. Leave the default on a Krateo child platform.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "default": "cinder-config",
+          "description": "Name of the VolumeConfiguration."
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63,
+          "default": "krateo-system",
+          "description": "Namespace of the VolumeConfiguration. The provider looks in the composition's own namespace when none is given, so the default names the one the platform uses."
+        }
+      }
+    },
+    "volume": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "description": "The volume.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "description": "The volume's name in OpenStack. No default: the name is the one you will see in the cloud."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 1,
+          "description": "Size in GiB, 1 to 100. Fixed at creation: the provider cannot resize a volume."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "default",
+            "standard",
+            "ssd",
+            "hdd"
+          ],
+          "default": "default",
+          "description": "The volume type, by the name the cloud gives it. default sends no type, so the cloud applies its default type. A type the cloud does not have makes the volume fail to create."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 255,
+          "default": "",
+          "description": "Free text shown beside the volume in OpenStack. Empty: none."
+        }
+      }
+    }
+  }
+}

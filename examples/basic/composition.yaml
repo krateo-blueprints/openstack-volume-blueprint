@@ -1,0 +1,13 @@
+# An OpenstackVolume: a 20 GiB volume on the ssd type.
+# The apiVersion follows the chart version: v0-1-0 is 0.1.0.
+apiVersion: composition.krateo.io/v0-1-0
+kind: OpenstackVolume
+metadata:
+  name: scratch
+  namespace: my-team
+spec:
+  volume:
+    name: scratch
+    size: 20
+    type: ssd
+    description: Scratch space for the team
