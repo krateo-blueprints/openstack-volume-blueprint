@@ -1,0 +1,72 @@
+suite: render
+templates:
+  - templates/volume.yaml
+release:
+  name: data
+  namespace: tenant-a
+set:
+  volume.name: data-1
+tests:
+  - it: renders exactly one Volume with the defaults
+    asserts:
+      - hasDocuments: {count: 1}
+      - containsDocument:
+          kind: Volume
+          apiVersion: blockstorage.openstack.krateo.io/v3-0
+          name: data
+      - equal: {path: spec.volume.name, value: data-1}
+      - equal: {path: spec.volume.size, value: 1}
+
+  - it: sends no volume type for the default type, so the cloud applies its own
+    asserts:
+      - notExists: {path: spec.volume.volume_type}
+
+  - it: sends the volume type by name when one is chosen
+    set:
+      volume.type: ssd
+    asserts:
+      - equal: {path: spec.volume.volume_type, value: ssd}
+
+  - it: sends the size in GiB as an integer
+    set:
+      volume.size: 40
+    asserts:
+      - equal: {path: spec.volume.size, value: 40}
+
+  - it: sends a description only when one is given
+    asserts:
+      - notExists: {path: spec.volume.description}
+
+  - it: sends the description when given
+    set:
+      volume.description: scratch space
+    asserts:
+      - equal: {path: spec.volume.description, value: scratch space}
+
+  - it: names the object after the release and the volume in OpenStack from volume.name
+    release:
+      name: backup
+    asserts:
+      - equal: {path: metadata.name, value: backup}
+      - equal: {path: spec.volume.name, value: data-1}
+
+  - it: carries the composition's UID as a label
+    set:
+      global.compositionId: r0123456789ab
+    asserts:
+      - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: r0123456789ab}
+
+  - it: sets no namespace of its own, so the composition's namespace applies
+    asserts:
+      - notExists: {path: metadata.namespace}
+
+  - it: never carries a credential, image or bootable source
+    asserts:
+      - notExists: {path: spec.volume.imageRef}
+      - notExists: {path: spec.authentication}
+
+  - it: renders nothing when enabled is false
+    set:
+      enabled: false
+    asserts:
+      - hasDocuments: {count: 0}

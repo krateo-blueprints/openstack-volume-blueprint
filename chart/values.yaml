@@ -1,0 +1,24 @@
+# Create the volume. Leave it on: only chart/sandbox-values.yaml turns it off, for the blueprint sandbox.
+enabled: true
+
+# Which Cinder provider configuration (VolumeConfiguration) authenticates the volume. It is looked up in the namespace
+# named here, not in the composition's own. The configuration decides which OpenStack project the volume lands in; the
+# chart never takes or stores a credential.
+configurationRef:
+  name: cinder-config
+  namespace: krateo-system
+
+# The volume. volume.name is REQUIRED and has no default (the schema refuses a values file without it): the name is the
+# one the tenant sees in OpenStack.
+volume:
+  # Size in GiB. 1 to 100, the bounds of values.schema.json.
+  size: 1
+  # The volume type, by the name the cloud gives it. "default" sends no type, so the cloud applies its default type.
+  type: default
+  # Free text shown beside the volume in OpenStack. Empty: none.
+  description: ""
+
+# Injected by Krateo for every composition, which replaces these defaults. compositionId is the composition's UID: the
+# Volume carries it as the label krateo.io/composition-id. Do not set it by hand.
+global:
+  compositionId: ""

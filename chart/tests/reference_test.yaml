@@ -1,0 +1,33 @@
+suite: reference wiring
+templates:
+  - templates/volume.yaml
+release:
+  name: data
+  namespace: tenant-a
+set:
+  volume.name: data-1
+tests:
+  - it: defaults the provider configuration to cinder-config in krateo-system
+    asserts:
+      - equal: {path: spec.configurationRef.name, value: cinder-config}
+      - equal: {path: spec.configurationRef.namespace, value: krateo-system}
+
+  - it: points the volume at the provider configuration named, in the namespace named
+    set:
+      configurationRef.name: tenant-cinder
+      configurationRef.namespace: platform
+    asserts:
+      - equal: {path: spec.configurationRef.name, value: tenant-cinder}
+      - equal: {path: spec.configurationRef.namespace, value: platform}
+
+  - it: holds only the reference to the configuration, no credential field
+    asserts:
+      - equal:
+          path: spec
+          value:
+            configurationRef:
+              name: cinder-config
+              namespace: krateo-system
+            volume:
+              name: data-1
+              size: 1

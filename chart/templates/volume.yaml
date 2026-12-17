@@ -1,0 +1,24 @@
+{{- if .Values.enabled }}
+{{- /* Cinder v3 volume, served by openstack-cinder-provider-kog as blockstorage.openstack.krateo.io/v3-0. The provider has no
+       update verb: size and type are fixed when the volume is created, and a later change shows as a not-up-to-date
+       condition and sends nothing. */ -}}
+apiVersion: blockstorage.openstack.krateo.io/v3-0
+kind: Volume
+metadata:
+  name: {{ include "openstack-volume.name" . }}
+  labels:
+    {{- include "openstack-volume.labels" . | nindent 4 }}
+spec:
+  configurationRef:
+    name: {{ .Values.configurationRef.name | quote }}
+    namespace: {{ .Values.configurationRef.namespace | quote }}
+  volume:
+    name: {{ required "volume.name is required: the name of the volume in OpenStack" .Values.volume.name | quote }}
+    size: {{ .Values.volume.size }}
+    {{- if ne .Values.volume.type "default" }}
+    volume_type: {{ .Values.volume.type | quote }}
+    {{- end }}
+    {{- with .Values.volume.description }}
+    description: {{ . | quote }}
+    {{- end }}
+{{- end }}
