@@ -22,6 +22,9 @@ annotations:
   krateo.io/kind: outcome
   krateo.io/category: storage
   krateo.io/maturity: alpha
+  # Where the result runs (rule 24): on an OpenStack cloud.
+  krateo.io/runs-on: openstack
   # The Volume kind is served by openstack-cinder-provider-kog (0.1.0 or later), which must be installed (rule 21).
-  # krateo.io/creates is not written here: release-oci stamps it from a render (rule 20).
+  # krateo.io/creates is not declared here (rule 20: absent means unknown); it is the author's to write, and this chart's
+  # lint has no render fixture to hold it to yet.
   krateo.io/requires-crd: volumes.tenant.blockstorage.openstack.krateo.io
