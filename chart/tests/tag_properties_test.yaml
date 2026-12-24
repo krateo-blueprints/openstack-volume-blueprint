@@ -1,0 +1,502 @@
+suite: tags on the volume, listed keys
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: |
+          billing
+          owner
+          stage
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100, owner: dev-team, stage: "", unrelated: kept-out, app.kubernetes.io/name: shop}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: renders one VolumeMetadataItem per listed key the composition carries with a value
+    asserts:
+      - hasDocuments: {count: 2}
+      - isKind: {of: VolumeMetadataItem}
+        documentIndex: 0
+      - equal: {path: apiVersion, value: tenant.blockstorage.openstack.krateo.io/v3-0}
+        documentIndex: 0
+      - equal: {path: spec.volume_id, value: 11111111-2222-3333-4444-555555555555}
+        documentIndex: 0
+      - equal: {path: spec.key, value: billing}
+        documentIndex: 0
+      - equal: {path: spec.value, value: b-100}
+        documentIndex: 0
+      - equal: {path: metadata.name, value: shop-tag-acab89cb55}
+        documentIndex: 0
+      - equal: {path: spec.key, value: owner}
+        documentIndex: 1
+      - equal: {path: metadata.name, value: shop-tag-e56bea0f9a}
+        documentIndex: 1
+      - equal: {path: spec.configurationRef.name, value: cinder-config}
+        documentIndex: 0
+
+  - it: never writes an empty value, an unlisted label or an ordinary label
+    asserts:
+      - hasDocuments: {count: 2}
+      - matchRegex: {path: metadata.name, pattern: '^shop-tag-[0-9a-f]{10}$'}
+        documentIndex: 0
+---
+suite: tags on the volume, constant empty
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: ""
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: |
+          billing
+          owner
+          stage
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100, owner: dev-team, stage: "", unrelated: kept-out, app.kubernetes.io/name: shop}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: renders nothing while the chart's minimum KOG version is empty
+    asserts:
+      - hasDocuments: {count: 0}
+---
+suite: tags on the volume, no id yet
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: "billing,owner"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+tests:
+  - it: renders nothing while the object has no id
+    asserts:
+      - hasDocuments: {count: 0}
+---
+suite: tags on the volume, the id arrives
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: "billing,owner"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: the next render, once the object has an id, brings the tag
+    asserts:
+      - hasDocuments: {count: 1}
+      - equal: {path: spec.volume_id, value: 11111111-2222-3333-4444-555555555555}
+---
+suite: tags on the volume, object not created yet
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: "billing"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100}}
+tests:
+  - it: renders nothing when the object does not exist
+    asserts:
+      - hasDocuments: {count: 0}
+---
+suite: tags on the volume, no list
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: renders nothing without the ConfigMap
+    asserts:
+      - hasDocuments: {count: 0}
+---
+suite: tags on the volume, no listed key carried
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: "billing owner"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {other: x, app.kubernetes.io/name: shop}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: renders nothing
+    asserts:
+      - hasDocuments: {count: 0}
+---
+suite: tags on the volume, split of the list
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: "billing, owner\nstage"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b, owner: o, stage: s}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: reads the keys split at commas, blanks and line breaks
+    asserts:
+      - hasDocuments: {count: 3}
+---
+suite: tags on the volume, namespace mismatch
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: elsewhere
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: |
+          billing
+          owner
+          stage
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100, owner: dev-team, stage: "", unrelated: kept-out, app.kubernetes.io/name: shop}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: renders nothing when the composition's namespace is not the release's
+    asserts:
+      - hasDocuments: {count: 0}
+---
+suite: tags on the volume, one bad key among good ones
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: "billing,cost.center,example.com/team,owner"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100, cost.center: "7", example.com/team: core, owner: dev-team}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: leaves the bad keys out and writes the others
+    asserts:
+      - hasDocuments: {count: 2}
+      - equal: {path: spec.key, value: billing}
+        documentIndex: 0
+      - equal: {path: spec.key, value: owner}
+        documentIndex: 1
+---
+suite: tags on the volume, only bad keys
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: "cost.center"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {cost.center: "7"}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: renders nothing and does not fail
+    asserts:
+      - hasDocuments: {count: 0}
+---
+suite: tags on the volume, nothing to read
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+tests:
+  - it: renders nothing on an offline render
+    asserts:
+      - hasDocuments: {count: 0}
+---
+suite: tags on the volume, sandbox
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  enabled: false
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+  # The chart's own constant is empty until the KOG's kind is proved; this is the test-only way to switch it on.
+  global.tagKogMin: "0.0.1"
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: |
+          billing
+          owner
+          stage
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100, owner: dev-team, stage: "", unrelated: kept-out, app.kubernetes.io/name: shop}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: renders nothing when enabled is false
+    asserts:
+      - hasDocuments: {count: 0}
