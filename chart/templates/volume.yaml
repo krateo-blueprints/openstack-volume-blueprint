@@ -9,9 +9,7 @@ metadata:
   labels:
     {{- include "openstack-volume.labels" . | nindent 4 }}
 spec:
-  configurationRef:
-    name: {{ .Values.configurationRef.name | quote }}
-    namespace: {{ .Values.configurationRef.namespace | quote }}
+  {{- include "openstack-volume.configurationRef" . | nindent 2 }}
   volume:
     name: {{ required "volume.name is required: the name of the volume in OpenStack" .Values.volume.name | quote }}
     size: {{ .Values.volume.size }}

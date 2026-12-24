@@ -57,9 +57,7 @@ metadata:
   labels:
     {{- include "openstack-volume.labels" $ | nindent 4 }}
 spec:
-  configurationRef:
-    name: {{ $.Values.configurationRef.name | quote }}
-    namespace: {{ $.Values.configurationRef.namespace | quote }}
+  {{- include "openstack-volume.configurationRef" $ | nindent 2 }}
   volume_id: {{ $volumeId | quote }}
   key: {{ $key | quote }}
   value: {{ $value | quote }}
