@@ -21,6 +21,16 @@ timestamp: 2026-12-17T00:00:00+00:00
 when set, `volume_type` and `description`. The volume type `default` sends no type, so the cloud applies its default;
 any other value is sent by name.
 
+## Tags on the volume
+
+A composition's tags are Kubernetes labels. Where the platform lists the tag keys it mirrors (the ConfigMap `krateo-system/cmp-tag-properties`, key `keys`, split at commas, blanks and line breaks), the chart renders one `VolumeMetadataItem` per mirrored key the composition carries with a value: `volume_id` the volume's id, `key`, `value`. They are read with `lookup`, so a plain `helm template` renders none, and none are rendered while the ConfigMap is missing, the composition carries no mirrored key, or the volume has no id yet (the next reconcile, once the `Volume` has one, renders them).
+
+Only keys in that list are written; ordinary labels such as `app.kubernetes.io/name` never are. A listed key outside the list's own rule (letters, digits, `-` and `_`) is left out and the others are still written: the list belongs to the platform, so a mistake in it never stops an order. A label value Cinder would refuse (a value longer than 255 characters) stops the render with a sentence naming the label and how to fix it, because the composition's owner can.
+
+A key set by hand on the volume with the same name is taken over by the platform and removed with the volume.
+
+The chart writes a tag only where the platform serves the `VolumeMetadataItem` kind (it checks the API version of the chart's own `kog.resourceGroup`). That kind comes with the Cinder KOG provider 0.2.0 or later; with an older provider the chart keeps working and only the tags in OpenStack are missing. The kind has its own `VolumeMetadataItemConfiguration`, of the same name as the other configurations (`configurationRef.name`), which the platform creates with the provider.
+
 ## What the provider does with it
 
 - **Create only.** The provider has no update verb: Cinder's update accepts a name, a description and metadata only, so

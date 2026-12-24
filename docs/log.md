@@ -11,6 +11,10 @@ timestamp: 2026-12-17T00:00:00+00:00
 ---
 # Log
 
+## Unreleased: tags on the volume
+
+`templates/tag-properties.yaml` renders one `VolumeMetadataItem` per mirrored tag the composition carries (see overview). Written only where the platform serves the `VolumeMetadataItem` kind (Cinder KOG provider 0.2.0 or later).
+
 ## Unreleased: runs-on and the vocabulary check
 
 `krateo.io/runs-on: openstack` (PUBLISHING.md rule 24: the result runs on an OpenStack cloud). New `hack/check_marketplace.py` holds kind, category,
