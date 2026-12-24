@@ -29,7 +29,7 @@ Only keys in that list are written; ordinary labels such as `app.kubernetes.io/n
 
 A key set by hand on the volume with the same name is taken over by the platform and removed with the volume.
 
-The chart writes no tag until the first Cinder KOG release that serves `VolumeMetadataItem` is recorded in `openstack-volume.tagKogMin` (`templates/_helpers.tpl`); the constant is empty today.
+The chart writes a tag only where the platform serves the `VolumeMetadataItem` kind (it checks the API version of the chart's own `kog.resourceGroup`). That kind comes with the Cinder KOG provider 0.2.0 or later; with an older provider the chart keeps working and only the tags in OpenStack are missing. The kind has its own `VolumeMetadataItemConfiguration`, of the same name as the other configurations (`configurationRef.name`), which the platform creates with the provider.
 
 ## What the provider does with it
 

@@ -6,7 +6,7 @@ platform mirrors (listed in the ConfigMap krateo-system/cmp-tag-properties, key 
 line breaks, written by the platform from the same source as the tag policy) that the composition carries with a
 non-empty value, one VolumeMetadataItem sets that key and value on the volume. Nothing is rendered when the
 ConfigMap is missing, when no mirrored key is carried as a label, when the volume has no id yet (the next reconcile,
-once the Volume has one in its status, renders them), or while openstack-volume.tagKogMin is empty.
+once the Volume has one in its status, renders them), or while the platform does not serve the VolumeMetadataItem kind (the provider is older than the one that has it).
 
 The reads are `lookup`s, so a plain `helm template` and the image-lock render give nothing. The composition's labels
 are read back through the global.composition* values Krateo injects (the same way as app-with-repo's tag
@@ -24,8 +24,8 @@ an object that can never become Ready.
 */}}
 {{- if .Values.enabled }}
 {{- $g := .Values.global }}
-{{- $min := include "openstack-volume.tagKogMin" . | trim | default ($g.tagKogMin | default "") }}
-{{- if $min }}
+{{- /* Written only where the platform serves the kind: an older provider keeps working, without tags in OpenStack. */}}
+{{- if .Capabilities.APIVersions.Has (printf "%s/VolumeMetadataItem" (printf "%s/v3-0" .Values.kog.resourceGroup)) }}
 {{- $keys := list }}
 {{- $labels := dict }}
 {{- /* The ConfigMap is read from the platform namespace only, never from a value: a tenant can edit its own composition. */}}
@@ -53,7 +53,7 @@ an object that can never become Ready.
 apiVersion: {{ $.Values.kog.resourceGroup }}/v3-0
 kind: VolumeMetadataItem
 metadata:
-  name: {{ printf "%s-tag-%s" (include "openstack-volume.name" $ | trunc 40 | trimSuffix "-") (sha256sum (printf "%s=%s" $key $value) | trunc 10) }}
+  name: {{ printf "%s-meta-%s" (include "openstack-volume.name" $ | trunc 40 | trimSuffix "-") (sha256sum (printf "%s/%s" $volumeId $key) | trunc 10) }}
   labels:
     {{- include "openstack-volume.labels" $ | nindent 4 }}
 spec:
