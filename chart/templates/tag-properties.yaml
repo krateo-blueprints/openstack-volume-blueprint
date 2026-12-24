@@ -31,7 +31,7 @@ an object that can never become Ready.
 {{- /* The ConfigMap is read from the platform namespace only, never from a value: a tenant can edit its own composition. */}}
 {{- $cm := lookup "v1" "ConfigMap" "krateo-system" "cmp-tag-properties" }}
 {{- if and $cm (hasKey $cm "data") (hasKey $cm.data "keys") }}
-{{- $keys = regexSplit "[,\\s]+" (trim $cm.data.keys) -1 | compact }}
+{{- $keys = regexSplit "[,\\s]+" (trim $cm.data.keys) -1 | compact | uniq }}
 {{- end }}
 {{- if and $keys $g.compositionApiVersion $g.compositionKind $g.compositionName (eq ($g.compositionNamespace | default "") $.Release.Namespace) }}
 {{- $self := lookup $g.compositionApiVersion $g.compositionKind $.Release.Namespace $g.compositionName }}

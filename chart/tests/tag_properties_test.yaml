@@ -456,6 +456,45 @@ tests:
     asserts:
       - hasDocuments: {count: 0}
 ---
+suite: tags on the volume, a key listed twice
+templates:
+  - templates/tag-properties.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - tenant.blockstorage.openstack.krateo.io/v3-0/VolumeMetadataItem
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap": {gvr: {version: v1, resource: configmaps}, namespaced: true}
+    "composition.krateo.io/v0-1-0/OpenstackVolume": {gvr: {group: composition.krateo.io, version: v0-1-0, resource: openstackvolumes}, namespaced: true}
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume": {gvr: {group: tenant.blockstorage.openstack.krateo.io, version: v3-0, resource: volumes}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: cmp-tag-properties, namespace: krateo-system}
+      data:
+        keys: "env,env"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata: {name: shop, namespace: dev-team, labels: {env: prod}}
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata: {name: shop, namespace: dev-team}
+      status: {volume: {id: 11111111-2222-3333-4444-555555555555}}
+tests:
+  - it: renders exactly one object
+    asserts:
+      - hasDocuments: {count: 1}
+---
 suite: tags on the volume, nothing to read
 templates:
   - templates/tag-properties.yaml
