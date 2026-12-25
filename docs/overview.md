@@ -44,3 +44,5 @@ The chart writes a tag only where the platform serves the `VolumeMetadataItem` k
 
 No image or bootable source, no snapshot, no attachment to a server, no encryption or QoS choice. The chart takes no
 credential: the project is the provider configuration's.
+
+Whether the tags were taken up is always visible: the chart renders a small ConfigMap `<composition>-tags` whose `state` is `requested` (tags are set and the platform serves the `VolumeMetadataItem` kind, so the tag objects are requested from the provider; the objects themselves show whether they arrived), `not-served` (tags are set but the kind is not served, for instance a provider older than the one that has it, or one whose `VolumeMetadataItem` kind sits in another API group than `kog.resourceGroup`) or `none` (no tag is set). `message` is one sentence for the person and is empty unless the state is `not-served`.
