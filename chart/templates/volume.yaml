@@ -1,4 +1,5 @@
 {{- if .Values.enabled }}
+{{- include "openstack-volume.sameProject" . }}
 {{- /* Cinder v3 volume, served by openstack-cinder-provider-kog as <kog.resourceGroup>/v3-0. The provider has no
        update verb: size and type are fixed when the volume is created, and a later change shows as a not-up-to-date
        condition and sends nothing. */ -}}
@@ -9,9 +10,7 @@ metadata:
   labels:
     {{- include "openstack-volume.labels" . | nindent 4 }}
 spec:
-  configurationRef:
-    name: {{ .Values.configurationRef.name | quote }}
-    namespace: {{ .Values.configurationRef.namespace | quote }}
+  {{- include "openstack-volume.configurationRef" . | nindent 2 }}
   volume:
     name: {{ required "volume.name is required: the name of the volume in OpenStack" .Values.volume.name | quote }}
     size: {{ .Values.volume.size }}
