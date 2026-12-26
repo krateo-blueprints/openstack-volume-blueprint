@@ -19,7 +19,7 @@ composition deleted) removes that key from the volume.
 Only keys in that list are ever written; other labels (app.kubernetes.io/... and so on) never are. A listed key outside
 the list's own rule (letters, digits, - and _) is left out and the rest are still written: the list belongs to the
 platform, so a mistake in it must not stop an order. A label value the cloud would refuse stops the render with a
-sentence naming the label and how to fix it, because the composition's owner can; Cinder would otherwise answer 400 to
+fixed sentence saying how to fix it, because the composition's owner can; Cinder would otherwise answer 400 to
 an object that can never become Ready.
 */}}
 {{- if .Values.enabled }}
@@ -47,7 +47,7 @@ an object that can never become Ready.
 {{- /* A key outside the list's own rule is left out, never an error: the list belongs to the platform, and a typo there must not stop an order. */}}
 {{- if and $value (regexMatch "^[A-Za-z0-9_-]+$" $key) }}
 {{- if gt (len $value) 255 }}
-{{- fail (printf "the value of the label %q is too long for volume metadata, which takes 255 characters in a value. Shorten the label's value." $key) }}
+{{- fail "a tag of this application has a value that is too long: OpenStack takes at most 255 characters in a value. Shorten the tag's value." }}
 {{- end }}
 ---
 apiVersion: {{ $.Values.kog.resourceGroup }}/v3-0
