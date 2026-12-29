@@ -112,3 +112,27 @@ tests:
       configurationRef.name: ""
     asserts:
       - failedTemplate: {}
+
+  - it: accepts another API group of the provider
+    set:
+      kog.resourceGroup: blockstorage.other-platform.example
+    asserts:
+      - equal: {path: apiVersion, value: blockstorage.other-platform.example/v3-0}
+
+  - it: refuses an API group with an upper-case letter
+    set:
+      kog.resourceGroup: Tenant.example
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an API group with a space
+    set:
+      kog.resourceGroup: "tenant.example org"
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an API group that isn't on one line
+    set:
+      kog.resourceGroup: "tenant.example\norg.example"
+    asserts:
+      - failedTemplate: {}

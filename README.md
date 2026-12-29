@@ -16,7 +16,7 @@ volume to a server is out of scope.
 - **Deleting the composition deletes the volume and its data.**
 - **Size, type and name are fixed at creation.** The provider has no update; a later change shows as a not-up-to-date
   condition and sends nothing. Delete and recreate to change them.
-- **It needs the Cinder KOG, release 0.1.0 or later**, and a `VolumeConfiguration`. By default the chart names
+- **It needs the Cinder KOG, release 0.1.0 or later** (0.2.0 or later for the tags), and a `VolumeConfiguration`. By default the chart names
   `cinder-config` in `krateo-system` (`configurationRef`).
 - **The project is the configuration's.** The chart takes a reference, never a credential.
 

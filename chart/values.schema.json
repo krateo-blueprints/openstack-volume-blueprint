@@ -25,8 +25,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 253,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)+$",
           "default": "tenant.blockstorage.openstack.krateo.io",
-          "description": "API group of the tenant instance of the Cinder KOG, which authenticates as the tenant project's service user. Its VolumeConfiguration (name configurationRef.name) is in this group."
+          "description": "API group of the tenant instance of the Cinder KOG, which authenticates as the tenant project's service user. Its VolumeConfiguration (name configurationRef.name) is in this group. Lower-case letters, digits, dots and dashes, for example tenant.blockstorage.openstack.krateo.io."
         }
       }
     },
