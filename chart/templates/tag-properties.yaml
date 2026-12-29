@@ -50,7 +50,7 @@ an object that can never become Ready.
 {{- fail "a tag of this application has a value that is too long: OpenStack takes at most 255 characters in a value. Shorten the tag's value." }}
 {{- end }}
 ---
-apiVersion: {{ $.Values.kog.resourceGroup }}/v3-0
+apiVersion: {{ printf "%s/v3-0" $.Values.kog.resourceGroup | quote }}
 kind: VolumeMetadataItem
 metadata:
   name: {{ printf "%s-meta-%s" (include "openstack-volume.name" $ | trunc 40 | trimSuffix "-") (sha256sum (printf "%s/%s" $volumeId $key) | trunc 10) }}

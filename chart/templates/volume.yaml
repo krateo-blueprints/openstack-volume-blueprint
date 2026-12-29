@@ -3,7 +3,7 @@
 {{- /* Cinder v3 volume, served by openstack-cinder-provider-kog as <kog.resourceGroup>/v3-0. The provider has no
        update verb: size and type are fixed when the volume is created, and a later change shows as a not-up-to-date
        condition and sends nothing. */ -}}
-apiVersion: {{ .Values.kog.resourceGroup }}/v3-0
+apiVersion: {{ printf "%s/v3-0" .Values.kog.resourceGroup | quote }}
 kind: Volume
 metadata:
   name: {{ include "openstack-volume.name" . }}
