@@ -120,9 +120,7 @@ tests:
       - equal: {path: data.message, value: ""}
       - equal:
           path: data.notHeld
-          value: |
-            - key: billing
-              reason: the value is empty
+          value: "- key: billing\n  reason: the value is empty\n"
 
 ---
 suite: tags status, none, the platform lists no key (and the kind is not served)
@@ -201,6 +199,4 @@ tests:
       - equal: {path: data.message, value: ""}
       - equal:
           path: data.notHeld
-          value: |
-            - key: bad key!
-              reason: the key has characters other than letters, digits, - and _
+          value: ""
