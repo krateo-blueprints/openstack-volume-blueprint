@@ -147,7 +147,7 @@ kubernetesProvider:
   objects:
     - apiVersion: composition.krateo.io/v0-1-0
       kind: OpenstackVolume
-      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100}}
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100, owner: dev-team, stage: "", app.kubernetes.io/name: shop}}
 tests:
   - it: says none
     asserts:
