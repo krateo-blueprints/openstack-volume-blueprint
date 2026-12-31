@@ -34,9 +34,12 @@ tests:
       - isKind: {of: ConfigMap}
       - equal: {path: metadata.name, value: shop-tags}
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
+      - equal: {path: 'metadata.labels["krateo.io/composition-report"]', value: tags}
       - equal: {path: data.state, value: requested}
       - equal: {path: data.message, value: ""}
-
+      - equal:
+          path: data.notHeld
+          value: "unrelated: not on the platform's key list"
 ---
 suite: tags status, not-served, tags are set but the kind is not served
 templates:
@@ -74,9 +77,12 @@ tests:
       - isKind: {of: ConfigMap}
       - equal: {path: metadata.name, value: shop-tags}
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
+      - equal: {path: 'metadata.labels["krateo.io/composition-report"]', value: tags}
       - equal: {path: data.state, value: not-served}
       - equal: {path: data.message, value: "Tags are set, but this platform can't write them to the volume yet. They stay on this object until the volume provider is updated."}
-
+      - equal:
+          path: data.notHeld
+          value: ""
 ---
 suite: tags status, none, no mirrored key carries a value
 templates:
@@ -114,9 +120,12 @@ tests:
       - isKind: {of: ConfigMap}
       - equal: {path: metadata.name, value: shop-tags}
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
+      - equal: {path: 'metadata.labels["krateo.io/composition-report"]', value: tags}
       - equal: {path: data.state, value: none}
       - equal: {path: data.message, value: ""}
-
+      - equal:
+          path: data.notHeld
+          value: "billing: the value is empty\nunrelated: not on the platform's key list"
 ---
 suite: tags status, none, the platform lists no key (and the kind is not served)
 templates:
@@ -141,7 +150,7 @@ kubernetesProvider:
   objects:
     - apiVersion: composition.krateo.io/v0-1-0
       kind: OpenstackVolume
-      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100}}
+      metadata: {name: shop, namespace: dev-team, labels: {billing: b-100, owner: dev-team, stage: "", app.kubernetes.io/name: shop}}
 tests:
   - it: says none
     asserts:
@@ -149,9 +158,12 @@ tests:
       - isKind: {of: ConfigMap}
       - equal: {path: metadata.name, value: shop-tags}
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
+      - equal: {path: 'metadata.labels["krateo.io/composition-report"]', value: tags}
       - equal: {path: data.state, value: none}
       - equal: {path: data.message, value: ""}
-
+      - equal:
+          path: data.notHeld
+          value: "(all): the platform's key list was not found"
 ---
 suite: tags status, none, a listed key outside the key rule is left out
 templates:
@@ -189,5 +201,9 @@ tests:
       - isKind: {of: ConfigMap}
       - equal: {path: metadata.name, value: shop-tags}
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
+      - equal: {path: 'metadata.labels["krateo.io/composition-report"]', value: tags}
       - equal: {path: data.state, value: none}
       - equal: {path: data.message, value: ""}
+      - equal:
+          path: data.notHeld
+          value: "bad key!: not on the platform's key list"

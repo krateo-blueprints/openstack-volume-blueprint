@@ -11,6 +11,10 @@ timestamp: 2026-12-17T00:00:00+00:00
 ---
 # Log
 
+## Unreleased: tags that are not written are reported
+
+`data.notHeld` of the `<release name>-tags` ConfigMap lists each label that is not written, with its reason (not on the platform's key list, no list, empty value, over 255 characters, over 50); a value that is too long no longer stops the render. The ConfigMap is the record; a platform may project it onto the composition's status, and finds it by the label `krateo.io/composition-report: "tags"`.
+
 ## Unreleased: tags on the volume
 
 `templates/tag-properties.yaml` renders one `VolumeMetadataItem` per mirrored tag the composition carries (see overview). Written only where the platform serves the `VolumeMetadataItem` kind (Cinder KOG provider 0.2.0 or later).

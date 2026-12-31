@@ -23,3 +23,6 @@ core-provider reads `chart/compositiondefinition.yaml`, pulls the chart and gene
 
 `spec` holds the chart's values: `volume.name` is required. The composition creates one
 `tenant.blockstorage.openstack.krateo.io/v3-0` `Volume` in its own namespace.
+
+What became of the tags is in the `<release name>-tags` ConfigMap (see
+[overview](overview.md#tags-on-the-volume)).
