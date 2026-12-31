@@ -13,7 +13,7 @@ timestamp: 2026-12-17T00:00:00+00:00
 
 ## Unreleased: tags that are not written are reported
 
-`data.notHeld` of the `<release name>-tags` ConfigMap lists each label that is not written, with its reason (not on the platform's key list, no list, empty value, over 255 characters, over 50); a value that is too long no longer stops the render. `chart/compositiondefinition.yaml` with `chart/tags-restaction.yaml` shows it in `status.tags` of the composition.
+`data.notHeld` of the `<release name>-tags` ConfigMap lists each label that is not written, with its reason (not on the platform's key list, no list, empty value, over 255 characters, over 50); a value that is too long no longer stops the render. The ConfigMap is the record; a platform may project it onto the composition's status, and finds it by the label `krateo.io/composition-report: "tags"`.
 
 ## Unreleased: tags on the volume
 

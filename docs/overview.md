@@ -33,9 +33,7 @@ The chart writes a tag only where the platform serves the `VolumeMetadataItem` k
 
 Whether the tags were taken up is always visible: the chart renders a small ConfigMap `<release name>-tags` (the Helm release's name, which is the composition's name with a short ending from its UID; find it by the label `krateo.io/composition-id`, whose value is the composition's UID) whose `state` is `requested` (there are tags to write and the platform serves the `VolumeMetadataItem` kind, so the tag objects are requested from the provider; the objects themselves show whether they arrived), `not-served` (there are tags to write but the kind is not served, for instance a provider older than the one that has it, or one whose `VolumeMetadataItem` kind sits in another API group than `kog.resourceGroup`) or `none` (there is no tag to write). `message` is one sentence for the person and is empty unless the state is `not-served`. `notHeld` has one `<key>: <reason>` line per label that is not written, and is empty when there is none.
 
-### On the composition's status
-
-`chart/compositiondefinition.yaml` adds `status.tags.state` and `status.tags.notHeld` (a list of `key` and `reason`) to the composition's status, read from the ConfigMap by the RESTAction in `chart/tags-restaction.yaml`: apply that file first, once. It needs snowplow and authn. A platform that registers the blueprint with its own CompositionDefinition needs the same `apiRef` and `statusDataTemplate` there; without them the ConfigMap is the only record.
+The ConfigMap is the record; a platform may project it onto the composition's status, and finds it by the label `krateo.io/composition-report: "tags"`. The blueprint itself writes nothing to the status.
 
 ## What the provider does with it
 

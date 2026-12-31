@@ -75,10 +75,11 @@ jobs:
           set -euo pipefail
           helm template openstack-volume "$STAMPED" --set global.compositionId=r0123456789ab --set volume.name=example-volume > render.yaml
           python3 -m pip install --quiet pyyaml
-          # Exactly two objects: the Volume and ONE ConfigMap named <release>-tags with exactly the keys state and message.
+          # Exactly two objects: the Volume and ONE ConfigMap named <release>-tags with exactly the keys state, message and notHeld
+          # and the label krateo.io/composition-report: tags, and a CompositionDefinition with no apiRef of its own.
           # The check refuses planted cases first (a second ConfigMap, another name, another key, another kind), then reads the render.
           python3 -I hack/check-render.py --self-test
-          python3 -I hack/check-render.py render.yaml openstack-volume Volume
+          python3 -I hack/check-render.py render.yaml openstack-volume Volume "$STAMPED/compositiondefinition.yaml"
           # Nothing cluster-scoped, no Secret and no NetworkPolicy: everything this chart creates lives in the
           # composition's namespace.
           if grep -E '^kind: (NetworkPolicy|Secret|ClusterRole|ClusterRoleBinding|Namespace|CustomResourceDefinition|PersistentVolume|StorageClass|IngressClass|PriorityClass)$' render.yaml; then
@@ -161,10 +162,3 @@ jobs:
             echo "::error::the suite passed with the unlisted labels removed"; exit 1
           fi
           grep -q 'FAIL ' /tmp/mutant.out
-
-      # status.tags on the composition: the RESTAction's filter and the CompositionDefinition's expressions, run with jq. The
-      # check first refuses planted defects.
-      - name: what is not held reaches the composition's status
-        run: |
-          set -euo pipefail
-          python3 -I hack/check-tags-status.py "$STAMPED" --self-test
