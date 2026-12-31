@@ -64,3 +64,58 @@ configurationRef:
   name: {{ $name | quote }}
   namespace: {{ $ns | quote }}
 {{- end -}}
+
+{{- /* The composition's tags, sorted once so that the VolumeMetadataItem objects, the status ConfigMap and the Event agree.
+       Prints a JSON object {"tags": [{"key","value"}], "notHeld": [{"key","reason"}]}:
+       - the keys are those the platform lists (ConfigMap krateo-system/cmp-tag-properties, key `keys`, split at commas, blanks
+         and line breaks) that the composition carries as a label;
+       - tags: what can be written, in the list's order, at most 50;
+       - notHeld: the carried keys that cannot be written, each with its reason. None of them stops the render.
+       The namespace is cross-checked against the release's; a render with no cluster finds nothing. */ -}}
+{{- define "openstack-volume.tags" -}}
+{{- $g := .Values.global }}
+{{- $keys := list }}
+{{- $labels := dict }}
+{{- /* The ConfigMap is read from the platform namespace only, never from a value: a tenant can edit its own composition. */}}
+{{- $cm := lookup "v1" "ConfigMap" "krateo-system" "cmp-tag-properties" }}
+{{- if and $cm (hasKey $cm "data") (hasKey $cm.data "keys") }}
+{{- $keys = regexSplit "[,\\s]+" (trim $cm.data.keys) -1 | compact | uniq }}
+{{- end }}
+{{- if and $keys $g.compositionApiVersion $g.compositionKind $g.compositionName (eq ($g.compositionNamespace | default "") $.Release.Namespace) }}
+{{- $self := lookup $g.compositionApiVersion $g.compositionKind $.Release.Namespace $g.compositionName }}
+{{- if and $self (hasKey $self "metadata") (hasKey $self.metadata "labels") }}{{ $labels = $self.metadata.labels }}{{ end }}
+{{- end }}
+{{- $tags := list }}
+{{- $notHeld := list }}
+{{- range $key := $keys }}
+{{- if hasKey $labels $key }}
+{{- $value := get $labels $key | default "" }}
+{{- $reason := "" }}
+{{- if not (regexMatch "^[A-Za-z0-9_-]+$" $key) }}
+{{- $reason = "the key has characters other than letters, digits, - and _" }}
+{{- else if not $value }}
+{{- $reason = "the value is empty" }}
+{{- else if gt (len $value) 255 }}
+{{- $reason = "the value is longer than 255 characters" }}
+{{- else if ge (len $tags) 50 }}
+{{- $reason = "over the limit of 50 tags on one resource" }}
+{{- end }}
+{{- if $reason }}
+{{- $notHeld = append $notHeld (dict "key" $key "reason" $reason) }}
+{{- else }}
+{{- $tags = append $tags (dict "key" $key "value" $value) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- dict "tags" $tags "notHeld" $notHeld | toJson -}}
+{{- end -}}
+
+{{- /* The sentence for tags that are set on a platform that does not serve the VolumeMetadataItem kind. */ -}}
+{{- define "openstack-volume.notServedMessage" -}}
+Tags are set, but this platform can't write them to the volume yet. They stay on this object until the volume provider is updated.
+{{- end -}}
+
+{{- /* The name of the status ConfigMap. */ -}}
+{{- define "openstack-volume.tagsName" -}}
+{{- printf "%s-tags" (include "openstack-volume.name" . | trunc 57 | trimSuffix "-") -}}
+{{- end -}}

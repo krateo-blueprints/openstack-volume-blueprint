@@ -36,6 +36,7 @@ tests:
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
       - equal: {path: data.state, value: requested}
       - equal: {path: data.message, value: ""}
+      - equal: {path: data.notHeld, value: ""}
 
 ---
 suite: tags status, not-served, tags are set but the kind is not served
@@ -76,6 +77,7 @@ tests:
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
       - equal: {path: data.state, value: not-served}
       - equal: {path: data.message, value: "Tags are set, but this platform can't write them to the volume yet. They stay on this object until the volume provider is updated."}
+      - equal: {path: data.notHeld, value: ""}
 
 ---
 suite: tags status, none, no mirrored key carries a value
@@ -116,6 +118,11 @@ tests:
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
       - equal: {path: data.state, value: none}
       - equal: {path: data.message, value: ""}
+      - equal:
+          path: data.notHeld
+          value: |
+            - key: billing
+              reason: the value is empty
 
 ---
 suite: tags status, none, the platform lists no key (and the kind is not served)
@@ -151,6 +158,7 @@ tests:
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
       - equal: {path: data.state, value: none}
       - equal: {path: data.message, value: ""}
+      - equal: {path: data.notHeld, value: ""}
 
 ---
 suite: tags status, none, a listed key outside the key rule is left out
@@ -191,3 +199,8 @@ tests:
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
       - equal: {path: data.state, value: none}
       - equal: {path: data.message, value: ""}
+      - equal:
+          path: data.notHeld
+          value: |
+            - key: bad key!
+              reason: the key has characters other than letters, digits, - and _

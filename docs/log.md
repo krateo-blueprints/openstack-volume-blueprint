@@ -11,6 +11,10 @@ timestamp: 2026-12-17T00:00:00+00:00
 ---
 # Log
 
+## Unreleased: tags that are not written are reported
+
+`data.notHeld` of the `<release name>-tags` ConfigMap lists each mirrored key that cannot be written, with its reason; a value longer than 255 characters no longer stops the render. While that list is not empty, or the state is `not-served`, one `Warning` Event (`TagsNotWritten`) is rendered on the composition.
+
 ## Unreleased: tags on the volume
 
 `templates/tag-properties.yaml` renders one `VolumeMetadataItem` per mirrored tag the composition carries (see overview). Written only where the platform serves the `VolumeMetadataItem` kind (Cinder KOG provider 0.2.0 or later).

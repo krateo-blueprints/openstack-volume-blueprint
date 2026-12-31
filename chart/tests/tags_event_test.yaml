@@ -1,0 +1,660 @@
+suite: tags event, an empty value
+templates:
+  - templates/tags-event.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - tenant.blockstorage.openstack.krateo.io/v3-0/VolumeMetadataItem
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap":
+      gvr:
+        version: v1
+        resource: configmaps
+      namespaced: true
+    "composition.krateo.io/v0-1-0/OpenstackVolume":
+      gvr:
+        group: composition.krateo.io
+        version: v0-1-0
+        resource: openstackvolumes
+      namespaced: true
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume":
+      gvr:
+        group: tenant.blockstorage.openstack.krateo.io
+        version: v3-0
+        resource: volumes
+      namespaced: true
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: cmp-tag-properties
+        namespace: krateo-system
+      data:
+        keys: "billing,owner"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata:
+        name: shop
+        namespace: dev-team
+        labels:
+          "billing": ""
+          "owner": "o"
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata:
+        name: shop
+        namespace: dev-team
+      status:
+        volume:
+          id: 11111111-2222-3333-4444-555555555555
+tests:
+  - it: warns
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Event
+      - equal:
+          path: metadata.name
+          value: shop-tags.not-written
+      - equal:
+          path: type
+          value: Warning
+      - equal:
+          path: reason
+          value: TagsNotWritten
+      - equal:
+          path: involvedObject.kind
+          value: OpenstackVolume
+      - equal:
+          path: involvedObject.name
+          value: shop
+      - equal:
+          path: involvedObject.namespace
+          value: dev-team
+      - equal:
+          path: involvedObject.uid
+          value: uid-1
+      - equal:
+          path: source.component
+          value: openstack-volume
+      - equal:
+          path: message
+          value: "1 tag(s) of this application are not written to OpenStack; data.notHeld of the ConfigMap shop-tags says which and why."
+---
+suite: tags event, a value over 255 characters
+templates:
+  - templates/tags-event.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - tenant.blockstorage.openstack.krateo.io/v3-0/VolumeMetadataItem
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap":
+      gvr:
+        version: v1
+        resource: configmaps
+      namespaced: true
+    "composition.krateo.io/v0-1-0/OpenstackVolume":
+      gvr:
+        group: composition.krateo.io
+        version: v0-1-0
+        resource: openstackvolumes
+      namespaced: true
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume":
+      gvr:
+        group: tenant.blockstorage.openstack.krateo.io
+        version: v3-0
+        resource: volumes
+      namespaced: true
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: cmp-tag-properties
+        namespace: krateo-system
+      data:
+        keys: "billing"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata:
+        name: shop
+        namespace: dev-team
+        labels:
+          "billing": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata:
+        name: shop
+        namespace: dev-team
+      status:
+        volume:
+          id: 11111111-2222-3333-4444-555555555555
+tests:
+  - it: warns
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Event
+      - equal:
+          path: metadata.name
+          value: shop-tags.not-written
+      - equal:
+          path: type
+          value: Warning
+      - equal:
+          path: reason
+          value: TagsNotWritten
+      - equal:
+          path: involvedObject.kind
+          value: OpenstackVolume
+      - equal:
+          path: involvedObject.name
+          value: shop
+      - equal:
+          path: involvedObject.namespace
+          value: dev-team
+      - equal:
+          path: involvedObject.uid
+          value: uid-1
+      - equal:
+          path: source.component
+          value: openstack-volume
+      - equal:
+          path: message
+          value: "1 tag(s) of this application are not written to OpenStack; data.notHeld of the ConfigMap shop-tags says which and why."
+---
+suite: tags event, a key outside the key rule
+templates:
+  - templates/tags-event.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - tenant.blockstorage.openstack.krateo.io/v3-0/VolumeMetadataItem
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap":
+      gvr:
+        version: v1
+        resource: configmaps
+      namespaced: true
+    "composition.krateo.io/v0-1-0/OpenstackVolume":
+      gvr:
+        group: composition.krateo.io
+        version: v0-1-0
+        resource: openstackvolumes
+      namespaced: true
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume":
+      gvr:
+        group: tenant.blockstorage.openstack.krateo.io
+        version: v3-0
+        resource: volumes
+      namespaced: true
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: cmp-tag-properties
+        namespace: krateo-system
+      data:
+        keys: "bad.key,owner"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata:
+        name: shop
+        namespace: dev-team
+        labels:
+          "bad.key": "v"
+          "owner": "o"
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata:
+        name: shop
+        namespace: dev-team
+      status:
+        volume:
+          id: 11111111-2222-3333-4444-555555555555
+tests:
+  - it: warns
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Event
+      - equal:
+          path: metadata.name
+          value: shop-tags.not-written
+      - equal:
+          path: type
+          value: Warning
+      - equal:
+          path: reason
+          value: TagsNotWritten
+      - equal:
+          path: involvedObject.kind
+          value: OpenstackVolume
+      - equal:
+          path: involvedObject.name
+          value: shop
+      - equal:
+          path: involvedObject.namespace
+          value: dev-team
+      - equal:
+          path: involvedObject.uid
+          value: uid-1
+      - equal:
+          path: source.component
+          value: openstack-volume
+      - equal:
+          path: message
+          value: "1 tag(s) of this application are not written to OpenStack; data.notHeld of the ConfigMap shop-tags says which and why."
+---
+suite: tags event, kind not served
+templates:
+  - templates/tags-event.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - v1
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap":
+      gvr:
+        version: v1
+        resource: configmaps
+      namespaced: true
+    "composition.krateo.io/v0-1-0/OpenstackVolume":
+      gvr:
+        group: composition.krateo.io
+        version: v0-1-0
+        resource: openstackvolumes
+      namespaced: true
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume":
+      gvr:
+        group: tenant.blockstorage.openstack.krateo.io
+        version: v3-0
+        resource: volumes
+      namespaced: true
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: cmp-tag-properties
+        namespace: krateo-system
+      data:
+        keys: "billing"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata:
+        name: shop
+        namespace: dev-team
+        labels:
+          "billing": "b"
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata:
+        name: shop
+        namespace: dev-team
+      status:
+        volume:
+          id: 11111111-2222-3333-4444-555555555555
+tests:
+  - it: warns with the not-served sentence
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Event
+      - equal:
+          path: metadata.name
+          value: shop-tags.not-written
+      - equal:
+          path: type
+          value: Warning
+      - equal:
+          path: reason
+          value: TagsNotWritten
+      - equal:
+          path: involvedObject.kind
+          value: OpenstackVolume
+      - equal:
+          path: involvedObject.name
+          value: shop
+      - equal:
+          path: involvedObject.namespace
+          value: dev-team
+      - equal:
+          path: involvedObject.uid
+          value: uid-1
+      - equal:
+          path: source.component
+          value: openstack-volume
+      - equal:
+          path: message
+          value: "Tags are set, but this platform can't write them to the volume yet. They stay on this object until the volume provider is updated."
+---
+suite: tags event, not held and not served
+templates:
+  - templates/tags-event.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - v1
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap":
+      gvr:
+        version: v1
+        resource: configmaps
+      namespaced: true
+    "composition.krateo.io/v0-1-0/OpenstackVolume":
+      gvr:
+        group: composition.krateo.io
+        version: v0-1-0
+        resource: openstackvolumes
+      namespaced: true
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume":
+      gvr:
+        group: tenant.blockstorage.openstack.krateo.io
+        version: v3-0
+        resource: volumes
+      namespaced: true
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: cmp-tag-properties
+        namespace: krateo-system
+      data:
+        keys: "billing,owner"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata:
+        name: shop
+        namespace: dev-team
+        labels:
+          "billing": "b"
+          "owner": ""
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata:
+        name: shop
+        namespace: dev-team
+      status:
+        volume:
+          id: 11111111-2222-3333-4444-555555555555
+tests:
+  - it: says both
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Event
+      - equal:
+          path: metadata.name
+          value: shop-tags.not-written
+      - equal:
+          path: type
+          value: Warning
+      - equal:
+          path: reason
+          value: TagsNotWritten
+      - equal:
+          path: involvedObject.kind
+          value: OpenstackVolume
+      - equal:
+          path: involvedObject.name
+          value: shop
+      - equal:
+          path: involvedObject.namespace
+          value: dev-team
+      - equal:
+          path: involvedObject.uid
+          value: uid-1
+      - equal:
+          path: source.component
+          value: openstack-volume
+      - equal:
+          path: message
+          value: "1 tag(s) of this application are not written to OpenStack; data.notHeld of the ConfigMap shop-tags says which and why. Tags are set, but this platform can't write them to the volume yet. They stay on this object until the volume provider is updated."
+---
+suite: tags event, every tag held
+templates:
+  - templates/tags-event.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - tenant.blockstorage.openstack.krateo.io/v3-0/VolumeMetadataItem
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap":
+      gvr:
+        version: v1
+        resource: configmaps
+      namespaced: true
+    "composition.krateo.io/v0-1-0/OpenstackVolume":
+      gvr:
+        group: composition.krateo.io
+        version: v0-1-0
+        resource: openstackvolumes
+      namespaced: true
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume":
+      gvr:
+        group: tenant.blockstorage.openstack.krateo.io
+        version: v3-0
+        resource: volumes
+      namespaced: true
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: cmp-tag-properties
+        namespace: krateo-system
+      data:
+        keys: "billing,owner"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata:
+        name: shop
+        namespace: dev-team
+        labels:
+          "billing": "b"
+          "owner": "o"
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata:
+        name: shop
+        namespace: dev-team
+      status:
+        volume:
+          id: 11111111-2222-3333-4444-555555555555
+tests:
+  - it: renders no Event
+    asserts:
+      - hasDocuments:
+          count: 0
+---
+suite: tags event, a value of exactly 255 characters
+templates:
+  - templates/tags-event.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - tenant.blockstorage.openstack.krateo.io/v3-0/VolumeMetadataItem
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap":
+      gvr:
+        version: v1
+        resource: configmaps
+      namespaced: true
+    "composition.krateo.io/v0-1-0/OpenstackVolume":
+      gvr:
+        group: composition.krateo.io
+        version: v0-1-0
+        resource: openstackvolumes
+      namespaced: true
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume":
+      gvr:
+        group: tenant.blockstorage.openstack.krateo.io
+        version: v3-0
+        resource: volumes
+      namespaced: true
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: cmp-tag-properties
+        namespace: krateo-system
+      data:
+        keys: "billing"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata:
+        name: shop
+        namespace: dev-team
+        labels:
+          "billing": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata:
+        name: shop
+        namespace: dev-team
+      status:
+        volume:
+          id: 11111111-2222-3333-4444-555555555555
+tests:
+  - it: renders no Event
+    asserts:
+      - hasDocuments:
+          count: 0
+---
+suite: tags event, a label the platform does not list
+templates:
+  - templates/tags-event.yaml
+release:
+  name: shop
+  namespace: dev-team
+set:
+  volume.name: demo-vol
+  global.compositionApiVersion: composition.krateo.io/v0-1-0
+  global.compositionKind: OpenstackVolume
+  global.compositionNamespace: dev-team
+  global.compositionName: shop
+  global.compositionId: uid-1
+capabilities:
+  apiVersions:
+    - tenant.blockstorage.openstack.krateo.io/v3-0/VolumeMetadataItem
+kubernetesProvider:
+  scheme:
+    "v1/ConfigMap":
+      gvr:
+        version: v1
+        resource: configmaps
+      namespaced: true
+    "composition.krateo.io/v0-1-0/OpenstackVolume":
+      gvr:
+        group: composition.krateo.io
+        version: v0-1-0
+        resource: openstackvolumes
+      namespaced: true
+    "tenant.blockstorage.openstack.krateo.io/v3-0/Volume":
+      gvr:
+        group: tenant.blockstorage.openstack.krateo.io
+        version: v3-0
+        resource: volumes
+      namespaced: true
+  objects:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: cmp-tag-properties
+        namespace: krateo-system
+      data:
+        keys: "billing"
+    - apiVersion: composition.krateo.io/v0-1-0
+      kind: OpenstackVolume
+      metadata:
+        name: shop
+        namespace: dev-team
+        labels:
+          "other": ""
+    - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+      kind: Volume
+      metadata:
+        name: shop
+        namespace: dev-team
+      status:
+        volume:
+          id: 11111111-2222-3333-4444-555555555555
+tests:
+  - it: renders no Event
+    asserts:
+      - hasDocuments:
+          count: 0
