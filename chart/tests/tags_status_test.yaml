@@ -36,8 +36,9 @@ tests:
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
       - equal: {path: data.state, value: requested}
       - equal: {path: data.message, value: ""}
-      - equal: {path: data.notHeld, value: ""}
-
+      - equal:
+          path: data.notHeld
+          value: "unrelated: not on the platform's key list"
 ---
 suite: tags status, not-served, tags are set but the kind is not served
 templates:
@@ -77,8 +78,9 @@ tests:
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
       - equal: {path: data.state, value: not-served}
       - equal: {path: data.message, value: "Tags are set, but this platform can't write them to the volume yet. They stay on this object until the volume provider is updated."}
-      - equal: {path: data.notHeld, value: ""}
-
+      - equal:
+          path: data.notHeld
+          value: ""
 ---
 suite: tags status, none, no mirrored key carries a value
 templates:
@@ -120,8 +122,7 @@ tests:
       - equal: {path: data.message, value: ""}
       - equal:
           path: data.notHeld
-          value: "- key: billing\n  reason: the value is empty\n"
-
+          value: "billing: the value is empty\nunrelated: not on the platform's key list"
 ---
 suite: tags status, none, the platform lists no key (and the kind is not served)
 templates:
@@ -156,8 +157,9 @@ tests:
       - equal: {path: 'metadata.labels["krateo.io/composition-id"]', value: uid-1}
       - equal: {path: data.state, value: none}
       - equal: {path: data.message, value: ""}
-      - equal: {path: data.notHeld, value: ""}
-
+      - equal:
+          path: data.notHeld
+          value: "(all): the platform's key list was not found"
 ---
 suite: tags status, none, a listed key outside the key rule is left out
 templates:
@@ -199,4 +201,4 @@ tests:
       - equal: {path: data.message, value: ""}
       - equal:
           path: data.notHeld
-          value: ""
+          value: "bad key!: not on the platform's key list"

@@ -1,7 +1,7 @@
 # Storage volume on OpenStack
 
 Creates one empty storage volume, of the size and type you choose, in your own OpenStack project. Your application's tags are written on it too.
-If a tag can't be written, a warning on your application says so.
+If a tag isn't written, your application's status says which and why.
 Attaching it to a server isn't part of this blueprint.
 
 ## What must exist first

@@ -113,7 +113,7 @@ jobs:
           helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.2.1
           out=$(helm unittest "$STAMPED" | tee /dev/stderr)
           grep -qE 'Tests: +[0-9]+ passed' <<< "$out" || { echo "::error::helm-unittest did not report passing tests"; exit 1; }
-          grep -q 'Test Suites: .*53 passed, 53 total' <<< "$out" || { echo "::error::expected 53 suites"; exit 1; }
+          grep -q 'Test Suites: .*45 passed, 45 total' <<< "$out" || { echo "::error::expected 45 suites"; exit 1; }
 
       # retracted-versions.yaml is read by the installer's pin gate, which fails closed on a file it cannot
       # parse; nothing else validates it. The self-test runs first and checks that a valid entry and the empty
@@ -149,3 +149,22 @@ jobs:
             echo "::error::the same-project suite passed with the comparison removed"; exit 1
           fi
           grep -q 'FAIL  same project' /tmp/mutant.out
+
+      # A label that is not on the list must not be dropped silently: with the line that reports it taken out, the suite has to go red.
+      - name: the tags status suite fails without the unlisted labels
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/mutant && cp -r "$STAMPED" /tmp/mutant
+          grep -q '"reason" "not on' /tmp/mutant/templates/_helpers.tpl || { echo "::error::nothing to take out"; exit 1; }
+          sed -i '/"reason" "not on/d' /tmp/mutant/templates/_helpers.tpl
+          if helm unittest -f 'tests/tags_status_test.yaml' /tmp/mutant > /tmp/mutant.out 2>&1; then
+            echo "::error::the suite passed with the unlisted labels removed"; exit 1
+          fi
+          grep -q 'FAIL ' /tmp/mutant.out
+
+      # status.tags on the composition: the RESTAction's filter and the CompositionDefinition's expressions, run with jq. The
+      # check first refuses planted defects.
+      - name: what is not held reaches the composition's status
+        run: |
+          set -euo pipefail
+          python3 -I hack/check-tags-status.py "$STAMPED" --self-test

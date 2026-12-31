@@ -13,7 +13,7 @@ timestamp: 2026-12-17T00:00:00+00:00
 
 ## Unreleased: tags that are not written are reported
 
-`data.notHeld` of the `<release name>-tags` ConfigMap lists each mirrored key that cannot be written, with its reason; a value longer than 255 characters no longer stops the render. While that list is not empty, or the state is `not-served`, one `Warning` Event (`TagsNotWritten`) is rendered on the composition.
+`data.notHeld` of the `<release name>-tags` ConfigMap lists each label that is not written, with its reason (not on the platform's key list, no list, empty value, over 255 characters, over 50); a value that is too long no longer stops the render. `chart/compositiondefinition.yaml` with `chart/tags-restaction.yaml` shows it in `status.tags` of the composition.
 
 ## Unreleased: tags on the volume
 

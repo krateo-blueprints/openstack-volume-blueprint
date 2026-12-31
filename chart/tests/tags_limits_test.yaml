@@ -296,7 +296,7 @@ tests:
           value: requested
       - equal:
           path: data.notHeld
-          value: "- key: k50\n  reason: over the limit of 50 tags on one resource\n"
+          value: "k50: over the limit of 50 tags on one resource"
 ---
 suite: tags status, a value too long
 templates:
@@ -364,4 +364,4 @@ tests:
           value: none
       - equal:
           path: data.notHeld
-          value: "- key: billing\n  reason: the value is longer than 255 characters\n"
+          value: "billing: the value is longer than 255 characters"

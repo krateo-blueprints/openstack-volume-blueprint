@@ -65,23 +65,28 @@ configurationRef:
   namespace: {{ $ns | quote }}
 {{- end -}}
 
-{{- /* The composition's tags, sorted once so that the VolumeMetadataItem objects, the status ConfigMap and the Event agree.
+{{- /* The composition's tags, sorted once so that the VolumeMetadataItem objects, and the status ConfigMap agree.
        Prints a JSON object {"tags": [{"key","value"}], "notHeld": [{"key","reason"}]}:
        - the keys are those the platform lists (ConfigMap krateo-system/cmp-tag-properties, key `keys`, split at commas, blanks
          and line breaks) that the composition carries as a label;
        - tags: what can be written, in the list's order, at most 50;
-       - notHeld: the carried keys that cannot be written, each with its reason. None of them stops the render.
+       - notHeld: the labels that are not written, each with its reason: listed keys that cannot be written, then every label
+         without a prefix (no "/") whose key is not listed, so that nothing is dropped silently. Without the list there is one
+         entry "(all)" instead of one per label. None of them stops the render. The reasons hold no colon: the ConfigMap keeps
+         one "<key>: <reason>" line per entry.
        The namespace is cross-checked against the release's; a render with no cluster finds nothing. */ -}}
 {{- define "openstack-volume.tags" -}}
 {{- $g := .Values.global }}
 {{- $keys := list }}
+{{- $haveList := false }}
 {{- $labels := dict }}
 {{- /* The ConfigMap is read from the platform namespace only, never from a value: a tenant can edit its own composition. */}}
 {{- $cm := lookup "v1" "ConfigMap" "krateo-system" "cmp-tag-properties" }}
 {{- if and $cm (hasKey $cm "data") (hasKey $cm.data "keys") }}
+{{- $haveList = true }}
 {{- $keys = regexSplit "[,\\s]+" (trim $cm.data.keys) -1 | compact | uniq }}
 {{- end }}
-{{- if and $keys $g.compositionApiVersion $g.compositionKind $g.compositionName (eq ($g.compositionNamespace | default "") $.Release.Namespace) }}
+{{- if and $g.compositionApiVersion $g.compositionKind $g.compositionName (eq ($g.compositionNamespace | default "") $.Release.Namespace) }}
 {{- $self := lookup $g.compositionApiVersion $g.compositionKind $.Release.Namespace $g.compositionName }}
 {{- if and $self (hasKey $self "metadata") (hasKey $self.metadata "labels") }}{{ $labels = $self.metadata.labels }}{{ end }}
 {{- end }}
@@ -105,6 +110,17 @@ configurationRef:
 {{- else }}
 {{- $tags = append $tags (dict "key" $key "value" $value) }}
 {{- end }}
+{{- end }}
+{{- end }}
+{{- $unlisted := list }}
+{{- range $key := keys $labels | sortAlpha }}
+{{- if and (not (contains "/" $key)) (not (has $key $keys)) }}{{ $unlisted = append $unlisted $key }}{{ end }}
+{{- end }}
+{{- if and $unlisted (not $haveList) }}
+{{- $notHeld = append $notHeld (dict "key" "(all)" "reason" "the platform's key list was not found") }}
+{{- else }}
+{{- range $key := $unlisted }}
+{{- $notHeld = append $notHeld (dict "key" $key "reason" "not on the platform's key list") }}
 {{- end }}
 {{- end }}
 {{- dict "tags" $tags "notHeld" $notHeld | toJson -}}

@@ -18,9 +18,10 @@ volume to a server is out of scope.
   condition and sends nothing. Delete and recreate to change them.
 - **It needs the Cinder KOG, release 0.1.0 or later** (0.2.0 or later for the tags), and a `VolumeConfiguration`. By default the chart names
   `cinder-config` in `krateo-system` (`configurationRef`).
-- **Tags.** The platform's mirrored tags on the composition are written as volume metadata. One that cannot be written
-  is listed in the `<release name>-tags` ConfigMap (`notHeld`) and raises a `Warning` Event on the composition
-  ([overview](docs/overview.md#tags-on-the-volume)).
+- **Tags.** The platform's mirrored tags on the composition are written as volume metadata. A label that is not written
+  is listed with its reason in the `<release name>-tags` ConfigMap and in the composition's `status.tags.notHeld`
+  (apply `chart/tags-restaction.yaml` before the CompositionDefinition; see
+  [overview](docs/overview.md#tags-on-the-volume)).
 - **The project is the configuration's.** The chart takes a reference, never a credential.
 
 ## Install
