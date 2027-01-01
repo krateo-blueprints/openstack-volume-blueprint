@@ -12,6 +12,7 @@ Usage: check-lookups.py --self-test    planted forms must be refused, the listed
 import pathlib, re, sys
 
 ALLOWED = {
+    '{{- $tagObj := lookup (printf "%s/v3-0" $.Values.kog.resourceGroup) "VolumeMetadataItem" $.Release.Namespace (include "openstack-volume.tagObjectName" (dict "root" $ "volumeId" $volumeId "key" $tag.key)) }}',
     '{{- $b := lookup "v1" "ConfigMap" "krateo-system" (printf "project-binding-%s" .Release.Namespace) -}}',
     '{{- $cm := lookup "v1" "ConfigMap" "krateo-system" "cmp-tag-properties" }}',
     '{{- $live := lookup (printf "%s/v3-0" .Values.kog.resourceGroup) "Volume" .Release.Namespace (include "openstack-volume.name" .) -}}',
