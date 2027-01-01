@@ -135,3 +135,25 @@ Tags are set, but this platform can't write them to the volume yet. They stay on
 {{- define "openstack-volume.tagsName" -}}
 {{- printf "%s-tags" (include "openstack-volume.name" . | trunc 57 | trimSuffix "-") -}}
 {{- end -}}
+
+{{- /* The name of the VolumeMetadataItem of one tag. Arguments: root, volumeId, key. */ -}}
+{{- define "openstack-volume.tagObjectName" -}}
+{{- printf "%s-meta-%s" (include "openstack-volume.name" .root | trunc 40 | trimSuffix "-") (sha256sum (printf "%s/%s" .volumeId .key) | trunc 10) -}}
+{{- end -}}
+
+{{- /* What a live tag object says about its tag: "not allowed", "not found", "other", or "" (held, pending, being deleted or not there
+       yet). Read from the status and reason of its conditions only: no condition message, and no text from OpenStack, is ever copied. */ -}}
+{{- define "openstack-volume.tagRefusal" -}}
+{{- $ready := dict -}}{{- $synced := dict -}}
+{{- range dig "status" "conditions" (list) . -}}
+{{- if eq .type "Ready" -}}{{- $ready = . -}}{{- end -}}
+{{- if eq .type "Synced" -}}{{- $synced = . -}}{{- end -}}
+{{- end -}}
+{{- $reason := $ready.reason | default "" -}}
+{{- if and (eq ($ready.status | default "") "False") (ne $reason "Pending") (not (dig "metadata" "deletionTimestamp" "" .)) -}}
+{{- if eq $reason "AuthorizationDenied" -}}not allowed
+{{- else if contains "NotFound" $reason -}}not found
+{{- else if or (eq ($synced.status | default "") "False") (regexMatch "Failed|Refused|Unreachable" $reason) -}}other
+{{- end -}}
+{{- end -}}
+{{- end -}}

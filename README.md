@@ -19,7 +19,7 @@ volume to a server is out of scope.
 - **It needs the Cinder KOG, release 0.1.0 or later** (0.2.0 or later for the tags), and a `VolumeConfiguration`. By default the chart names
   `cinder-config` in `krateo-system` (`configurationRef`).
 - **Tags.** The platform's mirrored tags on the composition are written as volume metadata. A label that is not written
-  is listed with its reason in the `<release name>-tags` ConfigMap. The ConfigMap is the record;
+  is listed with its reason in the `<release name>-tags` ConfigMap, which also names tags that OpenStack did not accept. The ConfigMap is the record;
   a platform may project it onto the composition's status, and finds it by the label `krateo.io/composition-report: "tags"`.
   See [overview](docs/overview.md#tags-on-the-volume).
   Each `VolumeMetadataItem` names the tag it stands for, for status reports, in two annotations: `krateo.io/report-item`

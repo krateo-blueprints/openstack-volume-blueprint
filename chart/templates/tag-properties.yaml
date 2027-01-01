@@ -28,7 +28,7 @@ composition deleted) removes that key from the volume. Only keys in the platform
 apiVersion: {{ printf "%s/v3-0" $.Values.kog.resourceGroup | quote }}
 kind: VolumeMetadataItem
 metadata:
-  name: {{ printf "%s-meta-%s" (include "openstack-volume.name" $ | trunc 40 | trimSuffix "-") (sha256sum (printf "%s/%s" $volumeId $t.key) | trunc 10) }}
+  name: {{ include "openstack-volume.tagObjectName" (dict "root" $ "volumeId" $volumeId "key" $t.key) }}
   labels:
     {{- include "openstack-volume.labels" $ | nindent 4 }}
   # Names the tag this object stands for, for status reports: the key, never the value.
