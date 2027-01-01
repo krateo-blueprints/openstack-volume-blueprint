@@ -31,6 +31,10 @@ metadata:
   name: {{ printf "%s-meta-%s" (include "openstack-volume.name" $ | trunc 40 | trimSuffix "-") (sha256sum (printf "%s/%s" $volumeId $t.key) | trunc 10) }}
   labels:
     {{- include "openstack-volume.labels" $ | nindent 4 }}
+  # Names the tag this object stands for, for status reports: the key, never the value.
+  annotations:
+    krateo.io/report-item: {{ $t.key | quote }}
+    krateo.io/report-resource: {{ printf "volume/%s" (include "openstack-volume.name" $) | quote }}
 spec:
   {{- include "openstack-volume.configurationRef" $ | nindent 2 }}
   volume_id: {{ $volumeId | quote }}

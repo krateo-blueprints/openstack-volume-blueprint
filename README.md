@@ -22,6 +22,8 @@ volume to a server is out of scope.
   is listed with its reason in the `<release name>-tags` ConfigMap. The ConfigMap is the record;
   a platform may project it onto the composition's status, and finds it by the label `krateo.io/composition-report: "tags"`.
   See [overview](docs/overview.md#tags-on-the-volume).
+  Each `VolumeMetadataItem` names the tag it stands for, for status reports, in two annotations: `krateo.io/report-item`
+  (the key, never the value) and `krateo.io/report-resource` (`volume/<object name>`).
 - **The project is the configuration's.** The chart takes a reference, never a credential.
 
 ## Install
