@@ -14,9 +14,10 @@ volume to a server is out of scope.
 
 - **It creates a real OpenStack volume**, in the project of the provider configuration you reference.
 - **Deleting the composition deletes the volume and its data.**
-- **Size, type and name are fixed at creation.** The provider has no update; a later change shows as a not-up-to-date
-  condition and sends nothing. Delete and recreate to change them.
-- **It needs the Cinder KOG, release 0.1.0 or later** (0.2.0 or later for the tags), and a `VolumeConfiguration`. By default the chart names
+- **Size and type are fixed at creation; name and description can be changed.** A changed size or type stops the
+  render and names the field. A changed name or description needs openstack-cinder-provider-kog 0.3.0; with an earlier one it
+  sends nothing, and the object says `UpdateNotDeclared`.
+- **It needs the Cinder KOG, release 0.1.0 or later** (0.2.0 for the tags, 0.3.0 for a changed name or description), and a `VolumeConfiguration`. By default the chart names
   `cinder-config` in `krateo-system` (`configurationRef`).
 - **Tags.** The platform's mirrored tags on the composition are written as volume metadata. A label that is not written
   is listed with its reason in the `<release name>-tags` ConfigMap, which also names tags that OpenStack did not accept. The ConfigMap is the record;

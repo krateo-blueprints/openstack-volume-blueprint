@@ -1,8 +1,22 @@
 {{- if .Values.enabled }}
 {{- include "openstack-volume.sameProject" . }}
-{{- /* Cinder v3 volume, served by openstack-cinder-provider-kog as <kog.resourceGroup>/v3-0. The provider has no
-       update verb: size and type are fixed when the volume is created, and a later change shows as a not-up-to-date
-       condition and sends nothing. */ -}}
+{{- /* Cinder v3 volume, served by openstack-cinder-provider-kog as <kog.resourceGroup>/v3-0. The name and the
+       description can be changed. The size and the type are fixed once the volume exists: Cinder changes them only
+       through actions of their own (extend, retype), which the provider does not call, so a change stops the render.
+       The size is compared with the size the volume HAS where the object reports it. */ -}}
+{{- $live := lookup (printf "%s/v3-0" .Values.kog.resourceGroup) "Volume" .Release.Namespace (include "openstack-volume.name" .) -}}
+{{- if dig "status" "volume" "id" "" $live -}}
+{{- $haveSize := dig "status" "volume" "size" (dig "spec" "volume" "size" 0 $live) $live | int -}}
+{{- if and $haveSize (ne $haveSize (int .Values.volume.size)) -}}
+{{- fail "volume.size can't be changed after the volume is created. Put back the size the volume has, or delete this application and order a new volume" -}}
+{{- end -}}
+{{- if hasKey (dig "spec" (dict) $live) "volume" -}}
+{{- $haveType := dig "spec" "volume" "volume_type" "default" $live -}}
+{{- if ne $haveType .Values.volume.type -}}
+{{- fail "volume.type can't be changed after the volume is created. Put the earlier type back, or delete this application and order a new volume" -}}
+{{- end -}}
+{{- end -}}
+{{- end }}
 apiVersion: {{ printf "%s/v3-0" .Values.kog.resourceGroup | quote }}
 kind: Volume
 metadata:
@@ -11,13 +25,22 @@ metadata:
     {{- include "openstack-volume.labels" . | nindent 4 }}
 spec:
   {{- include "openstack-volume.configurationRef" . | nindent 2 }}
+  {{- with include "openstack-volume.requestId" (dict "root" . "apiVersion" (printf "%s/v3-0" .Values.kog.resourceGroup) "kind" "Volume" "objectName" (include "openstack-volume.name" .)) }}
+  X-Openstack-Request-Id: {{ . | quote }}
+  {{- end }}
   volume:
     name: {{ required "volume.name is required: the name of the volume in OpenStack" .Values.volume.name | quote }}
     size: {{ .Values.volume.size }}
     {{- if ne .Values.volume.type "default" }}
     volume_type: {{ .Values.volume.type | quote }}
     {{- end }}
-    {{- with .Values.volume.description }}
-    description: {{ . | quote }}
+    {{- /* A field left out of an update keeps its value in OpenStack, so clearing the description takes an empty
+           string. It is sent only where the Volume object already carries the field: a volume that never had a
+           description renders as before. Cinder strips the spaces around it, so they are not sent. */}}
+    {{- $description := trim (.Values.volume.description | default "") }}
+    {{- if $description }}
+    description: {{ $description | quote }}
+    {{- else if hasKey (dig "spec" "volume" (dict) $live) "description" }}
+    description: ""
     {{- end }}
 {{- end }}

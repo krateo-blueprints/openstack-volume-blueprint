@@ -19,7 +19,7 @@ A Krateo blueprint for a tenant to create an OpenStack block-storage volume from
 | channel | blueprints |
 | chart version | the release tag (`CHART_VERSION` in the source, stamped at release) |
 | generated kind | `OpenstackVolume`, served at `composition.krateo.io/v<version, dots as dashes>` |
-| needs | [openstack-cinder-provider-kog](https://github.com/krateo-blueprints/openstack-cinder-provider-kog) 0.1.0 or later (0.2.0 or later for the tags) |
+| needs | [openstack-cinder-provider-kog](https://github.com/krateo-blueprints/openstack-cinder-provider-kog) 0.1.0 or later (0.2.0 or later for the tags, 0.3.0 for a changed name or description) |
 
 It creates one empty `Volume` (`tenant.blockstorage.openstack.krateo.io/v3-0`) of the size and type you choose, in the
 OpenStack project the referenced provider configuration belongs to. It stores no credential. Attaching the volume to a

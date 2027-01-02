@@ -39,9 +39,9 @@ The ConfigMap is the record; a platform may project it onto the composition's st
 
 ## What the provider does with it
 
-- **Create only.** The provider has no update verb: Cinder's update accepts a name, a description and metadata only, so
-  a changed size or type is drift no update could fix. A change to the composition after creation shows as a
-  not-up-to-date condition naming the field, and sends nothing.
+- **Name and description can be changed; size and type can't.** Cinder's update accepts a name, a description and
+  metadata only; a size or type change is an action of its own (extend, retype) that the provider does not call. A
+  changed size or type stops the render and names the field. A provider with no volume update sends no change at all.
 - **Ready means the volume exists.** The first successful read makes the object Ready, whatever the volume's state.
   `status.volume.status` is `available` when the volume can be used.
 - **Delete removes the volume and its data.**

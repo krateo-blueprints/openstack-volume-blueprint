@@ -16,7 +16,7 @@ The schema (`chart/values.schema.json`) is closed at every level. `volume` is re
 | value | type | default | limits |
 |---|---|---|---|
 | `volume.name` | string | none, required | 1 to 255 characters, letters, digits, `.`, `_`, `-`, starting with a letter or digit |
-| `volume.size` | integer | `1` | 1 to 100 GiB, whole numbers |
+| `volume.size` | integer | `1` | 1 to 100 GiB, whole numbers; can't be changed after creation |
 | `volume.type` | string | `default` | `default`, `standard`, `ssd`, `hdd`; `default` sends no type |
 | `volume.description` | string | `""` | at most 255 characters |
 | `configurationRef.name` | string | `cinder-config` | the provider's `VolumeConfiguration` |

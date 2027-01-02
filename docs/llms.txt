@@ -11,7 +11,7 @@ oci://ghcr.io/krateo-blueprints/charts/openstack-volume on the blueprints channe
   volume.type is an enum; the form takes a provider configuration reference, never a credential.
 
 ## Behaviour to know
-- The provider has no update: size, type and name are fixed at creation.
+- Size and type are fixed at creation and a change stops the render; name and description can be changed.
 - Ready means the volume exists; status.volume.status is available when usable.
 - The OpenStack project is the provider configuration's, not the chart's.
 - Deleting the composition deletes the volume and its data.

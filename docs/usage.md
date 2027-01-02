@@ -13,7 +13,7 @@ timestamp: 2026-12-17T00:00:00+00:00
 
 ## Needs first
 
-- [openstack-cinder-provider-kog](https://github.com/krateo-blueprints/openstack-cinder-provider-kog) 0.1.0 or later (0.2.0 or later for the tags)
+- [openstack-cinder-provider-kog](https://github.com/krateo-blueprints/openstack-cinder-provider-kog) 0.1.0 or later (0.2.0 or later for the tags, 0.3.0 for a changed name or description)
   installed as the **tenant instance** (its `restdefinitions.volume.resourceGroup` set to `tenant.blockstorage.openstack.krateo.io`, the value `kog.resourceGroup`, and its auth bridge on a clouds file for a service user that holds only `member` on the tenant project; child-sso-federation installs it with `openstack.tenantServiceUser.enabled`), so that `volumes.tenant.blockstorage.openstack.krateo.io` exists. Released tags only; a pre-release is not
   supported.
 - A `VolumeConfiguration` the chart can name (`cinder-config` in `krateo-system` by default), with the bearer-token
@@ -23,7 +23,7 @@ timestamp: 2026-12-17T00:00:00+00:00
 ## As a composition
 
 ```yaml
-apiVersion: composition.krateo.io/v0-1-0   # v<chart version, dots as dashes>
+apiVersion: composition.krateo.io/v0-1-4   # v<chart version, dots as dashes>
 kind: OpenstackVolume
 metadata:
   name: scratch
@@ -38,7 +38,7 @@ spec:
 ## With helm
 
 ```sh
-helm install scratch oci://ghcr.io/krateo-blueprints/charts/openstack-volume --version 0.1.0 \
+helm install scratch oci://ghcr.io/krateo-blueprints/charts/openstack-volume --version 0.1.4 \
   --namespace my-team --set volume.name=scratch --set volume.size=20
 kubectl -n my-team get volumes.tenant.blockstorage.openstack.krateo.io
 ```
@@ -54,7 +54,8 @@ composition's own status. In OpenStack the volume appears under Volumes, in the 
 
 - Size 1 to 100 GiB, whole numbers; type one of the listed names.
 - Empty volumes only: no image, snapshot or attachment.
-- Size, type and name cannot be changed in place; delete and recreate the composition (and the data with it).
+- Size and type cannot be changed in place: the render stops and names the field. Delete and recreate the composition
+  (and the data with it). The name and the description can be changed.
 - Cinder volume names are not unique; the chart does not stop two volumes of the same name.
 - Quotas are the project's: a volume over quota fails to create and the object reports it.
 

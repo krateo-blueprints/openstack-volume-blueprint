@@ -11,6 +11,28 @@ timestamp: 2026-12-17T00:00:00+00:00
 ---
 # Log
 
+## Unreleased: the objects can carry a request id
+
+- Where the platform sets `sendRequestId: "true"` in the ConfigMap `cmp-project-binding-settings` (`krateo-system`), each object is
+  created with `spec.X-Openstack-Request-Id: req-<the composition's UID>`. OpenStack records it for the calls that create,
+  change and delete the object, so they can be found by the composition's UID. Off by default.
+- Switch it on only after the provider has the field (openstack-cinder-provider-kog 0.3.0): an older one refuses or drops it.
+- An object that already exists keeps what it has. The provider can't apply a later change of this field.
+- It names the composition, not one change of it, and is no proof of who asked.
+
+## Unreleased: a changed order reaches OpenStack or is refused
+
+- A changed `volume.name` or `volume.description` reaches Cinder, and an emptied description clears it. This needs
+  openstack-cinder-provider-kog 0.3.0; with an earlier one the object reports that it is not up to date.
+- A changed `volume.size` or `volume.type` stops the render once the volume exists, naming the field. The size is
+  compared with what the volume has, so an order whose size was changed with an earlier version is refused until it
+  names the real size.
+- The sentence is fixed text. The application shows it where the platform lists this chart in core-provider's
+  `errorTexts.checkedCharts`; otherwise it shows the file and the line.
+- Spaces around the description are no longer sent: Cinder removes them.
+- An order whose description was emptied with an earlier version no longer shows that it had one: set one and empty
+  it again.
+
 ## Unreleased: the status names tags that OpenStack did not accept
 
 Each `VolumeMetadataItem` the chart renders is read back by name. One that is not accepted gives a line `<key>: not allowed`, `not found` or `other (<type>/<object name>)` in `notHeld` of the `<release name>-tags` ConfigMap, and `state` is then `partial`. Condition messages are never copied. CI renders the chart against a throwaway API server (`hack/check-tag-refusals.py`).

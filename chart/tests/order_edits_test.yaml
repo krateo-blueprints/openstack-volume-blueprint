@@ -1,0 +1,222 @@
+suite: order edits
+templates:
+  - templates/volume.yaml
+release:
+  name: data
+  namespace: tenant-a
+set:
+  volume.name: data-1
+# A whole number is written as 1.0 in an object: helm-unittest's stand-in API server
+# can't copy an integer.
+tests:
+  - it: sends no description for a volume that does not exist yet
+    asserts:
+      - notExists:
+          path: spec.volume.description
+
+  - it: sends no description for a volume that never had one
+    kubernetesProvider:
+      scheme:
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            volume:
+              name: data-1
+              size: 1.0
+          status:
+            volume:
+              id: dddddddd-0000-0000-0000-000000000004
+              size: 1.0
+    asserts:
+      - notExists:
+          path: spec.volume.description
+
+  - it: sends an empty description when it is cleared
+    kubernetesProvider:
+      scheme:
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            volume:
+              name: data-1
+              size: 1.0
+              description: old
+          status:
+            volume:
+              id: dddddddd-0000-0000-0000-000000000004
+              size: 1.0
+    asserts:
+      - equal:
+          path: spec.volume.description
+          value: ""
+
+  - it: does not send the spaces around a description
+    set:
+      volume.description: "  kept  "
+    asserts:
+      - equal:
+          path: spec.volume.description
+          value: kept
+
+  - it: lets the name change
+    set:
+      volume.name: data-2
+    kubernetesProvider:
+      scheme:
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            volume:
+              name: data-1
+              size: 1.0
+          status:
+            volume:
+              id: dddddddd-0000-0000-0000-000000000004
+              size: 1.0
+    asserts:
+      - equal:
+          path: spec.volume.name
+          value: data-2
+
+  - it: refuses a changed size once the volume exists, naming the field
+    set:
+      volume.size: 5
+    kubernetesProvider:
+      scheme:
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            volume:
+              name: data-1
+              size: 1.0
+          status:
+            volume:
+              id: dddddddd-0000-0000-0000-000000000004
+              size: 1.0
+    asserts:
+      - failedTemplate:
+          errorPattern: volume.size can't be changed
+
+  - it: refuses an order that differs from the size the volume has
+    set:
+      volume.size: 5
+    kubernetesProvider:
+      scheme:
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            volume:
+              name: data-1
+              size: 5.0
+          status:
+            volume:
+              id: dddddddd-0000-0000-0000-000000000004
+              size: 1.0
+    asserts:
+      - failedTemplate:
+          errorPattern: volume.size can't be changed
+
+  - it: refuses a changed type once the volume exists, naming the field
+    set:
+      volume.type: ssd
+    kubernetesProvider:
+      scheme:
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            volume:
+              name: data-1
+              size: 1.0
+          status:
+            volume:
+              id: dddddddd-0000-0000-0000-000000000004
+              size: 1.0
+    asserts:
+      - failedTemplate:
+          errorPattern: volume.type can't be changed
+
+  - it: lets a size be corrected while the volume has not been created
+    set:
+      volume.size: 5
+    kubernetesProvider:
+      scheme:
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            volume:
+              name: data-1
+              size: 1.0
+    asserts:
+      - equal:
+          path: spec.volume.size
+          value: 5
