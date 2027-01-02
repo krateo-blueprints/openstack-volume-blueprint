@@ -1,0 +1,183 @@
+suite: the request id of the volume
+templates:
+  - templates/volume.yaml
+release:
+  name: data
+  namespace: tenant-a
+set:
+  volume.name: data-1
+# An object that exists keeps what it has: the provider can't apply a later change of this field.
+tests:
+  - it: sends the composition's UID where the platform switched it on
+    set:
+      global.compositionId: 0a1b2c3d-0000-4000-8000-00000000000a
+    kubernetesProvider:
+      scheme:
+        v1/ConfigMap:
+          gvr:
+            version: v1
+            resource: configmaps
+          namespaced: true
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: cmp-project-binding-settings
+            namespace: krateo-system
+          data:
+            sendRequestId: "true"
+    asserts:
+      - equal:
+          path: spec.X-Openstack-Request-Id
+          value: req-0a1b2c3d-0000-4000-8000-00000000000a
+
+  - it: sends nothing where the platform says nothing
+    set:
+      global.compositionId: 0a1b2c3d-0000-4000-8000-00000000000a
+    kubernetesProvider:
+      scheme:
+        v1/ConfigMap:
+          gvr:
+            version: v1
+            resource: configmaps
+          namespaced: true
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+    asserts:
+      - notExists:
+          path: spec.X-Openstack-Request-Id
+
+  - it: sends nothing where the switch has another value
+    set:
+      global.compositionId: 0a1b2c3d-0000-4000-8000-00000000000a
+    kubernetesProvider:
+      scheme:
+        v1/ConfigMap:
+          gvr:
+            version: v1
+            resource: configmaps
+          namespaced: true
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: cmp-project-binding-settings
+            namespace: krateo-system
+          data:
+            sendRequestId: "yes"
+    asserts:
+      - notExists:
+          path: spec.X-Openstack-Request-Id
+
+  - it: sends nothing for a composition id that is no UUID
+    set:
+      global.compositionId: r0123456789ab
+    kubernetesProvider:
+      scheme:
+        v1/ConfigMap:
+          gvr:
+            version: v1
+            resource: configmaps
+          namespaced: true
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: cmp-project-binding-settings
+            namespace: krateo-system
+          data:
+            sendRequestId: "true"
+    asserts:
+      - notExists:
+          path: spec.X-Openstack-Request-Id
+
+  - it: adds nothing to an object that was made without it
+    set:
+      global.compositionId: 0a1b2c3d-0000-4000-8000-00000000000a
+    kubernetesProvider:
+      scheme:
+        v1/ConfigMap:
+          gvr:
+            version: v1
+            resource: configmaps
+          namespaced: true
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: cmp-project-binding-settings
+            namespace: krateo-system
+          data:
+            sendRequestId: "true"
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            volume:
+              name: data-1
+              size: 1.0
+    asserts:
+      - notExists:
+          path: spec.X-Openstack-Request-Id
+
+  - it: keeps the id an object was made with, also when switched off
+    set:
+      global.compositionId: 0a1b2c3d-0000-4000-8000-00000000000a
+    kubernetesProvider:
+      scheme:
+        v1/ConfigMap:
+          gvr:
+            version: v1
+            resource: configmaps
+          namespaced: true
+        tenant.blockstorage.openstack.krateo.io/v3-0/Volume:
+          gvr:
+            group: tenant.blockstorage.openstack.krateo.io
+            version: v3-0
+            resource: volumes
+          namespaced: true
+      objects:
+        - apiVersion: tenant.blockstorage.openstack.krateo.io/v3-0
+          kind: Volume
+          metadata:
+            name: data
+            namespace: tenant-a
+          spec:
+            X-Openstack-Request-Id: req-0a1b2c3d-0000-4000-8000-00000000000b
+            volume:
+              name: data-1
+              size: 1.0
+    asserts:
+      - equal:
+          path: spec.X-Openstack-Request-Id
+          value: req-0a1b2c3d-0000-4000-8000-00000000000b

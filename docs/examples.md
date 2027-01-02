@@ -14,7 +14,7 @@ timestamp: 2026-12-17T00:00:00+00:00
 - [examples/basic](../examples/basic): an `OpenstackVolume` of 20 GiB on the `ssd` type.
 
 ```yaml
-apiVersion: composition.krateo.io/v0-1-0   # v<chart version, dots as dashes>
+apiVersion: composition.krateo.io/v0-1-4   # v<chart version, dots as dashes>
 kind: OpenstackVolume
 metadata:
   name: scratch

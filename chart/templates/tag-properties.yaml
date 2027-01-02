@@ -37,6 +37,9 @@ metadata:
     krateo.io/report-resource: {{ printf "volume/%s" (include "openstack-volume.name" $) | quote }}
 spec:
   {{- include "openstack-volume.configurationRef" $ | nindent 2 }}
+  {{- with include "openstack-volume.requestId" (dict "root" $ "apiVersion" (printf "%s/v3-0" $.Values.kog.resourceGroup) "kind" "VolumeMetadataItem" "objectName" (include "openstack-volume.tagObjectName" (dict "root" $ "volumeId" $volumeId "key" $t.key))) }}
+  X-Openstack-Request-Id: {{ . | quote }}
+  {{- end }}
   volume_id: {{ $volumeId | quote }}
   key: {{ $t.key | quote }}
   value: {{ $t.value | quote }}

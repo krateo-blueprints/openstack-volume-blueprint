@@ -65,14 +65,14 @@
           "minLength": 1,
           "maxLength": 255,
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-          "description": "The volume's name in OpenStack. No default: the name is the one you will see in the cloud."
+          "description": "The volume's name in OpenStack. No default: the name is the one you will see in the cloud. Can be changed."
         },
         "size": {
           "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "default": 1,
-          "description": "Size in GiB, 1 to 100. Fixed at creation: the provider cannot resize a volume."
+          "description": "Size in GiB, 1 to 100. Can't be changed after creation: extending a volume isn't supported."
         },
         "type": {
           "type": "string",
@@ -83,13 +83,13 @@
             "hdd"
           ],
           "default": "default",
-          "description": "The volume type, by the name the cloud gives it. default sends no type, so the cloud applies its default type. A type the cloud does not have makes the volume fail to create."
+          "description": "The volume type, by the name the cloud gives it. default sends no type, so the cloud applies its default type. A type the cloud does not have makes the volume fail to create. Can't be changed after creation."
         },
         "description": {
           "type": "string",
           "maxLength": 255,
           "default": "",
-          "description": "Free text shown beside the volume in OpenStack. Empty: none."
+          "description": "Free text shown beside the volume in OpenStack. Empty: none. Can be changed and cleared. Spaces around it are not kept."
         }
       }
     }

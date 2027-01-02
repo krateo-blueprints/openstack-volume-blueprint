@@ -17,7 +17,7 @@ How to set both up: <https://github.com/krateo-blueprints/openstack-volume-bluep
 - **Type**: `default` lets the cloud choose; `standard`, `ssd` and `hdd` work only if your cloud has a type of that name
 - **Description**, if you like
 
-Name, size and type can't be changed later.
+The name and the description can be changed later; size and type can't.
 
 ## Delete it
 **Deleting it deletes the volume and all data on it.** OpenStack refuses that while the volume is attached to a server; detach it first.
